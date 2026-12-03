@@ -1,0 +1,15 @@
+before_install_package() {
+  build_package_warn_lts_maintenance "$1"
+}
+
+
+binary aix-ppc64 "https://nodejs.org/dist/v24.23.0/node-v24.23.0-aix-ppc64.tar.gz#55f66756c1bc0ab3c515f51c90d315c934b767a41bebce88caaa9dcacb8e976a"
+binary darwin-arm64 "https://nodejs.org/dist/v24.23.0/node-v24.23.0-darwin-arm64.tar.gz#fceeebf57c1f4f18aa6aa92114e60e3a55fa8a31210fffac52a2886b24a957c6"
+binary darwin-x64 "https://nodejs.org/dist/v24.23.0/node-v24.23.0-darwin-x64.tar.gz#fea7684ed898b204119a840a8283e7062eb61c5a185c1965996d2ebfc36ef666"
+binary linux-arm64 "https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-arm64.tar.gz#bf65da170e4379961830989f2ae8e56cc537797ff836568da955ea66a267a7fd"
+binary linux-ppc64le "https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-ppc64le.tar.gz#68b988713e82647db13cfd151554c4750839746a5bba48c52371051e0c358d8b"
+binary linux-s390x "https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-s390x.tar.gz#76cce1c97eef36d90c92d108a99fc298731f61230912f6fe1320f9a585b894b6"
+binary linux-x64-musl "https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64-musl.tar.gz#28d0aaedbfc74d2ffb543d98d6fe1f012d1ffbe3fa42f96761a566c70f566f80"
+binary linux-x64 "https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.gz#87245483164e626bcc267117435d5642609c53df37a26cc51d9545cc9956b49a"
+
+install_package "node-v24.23.0" "https://nodejs.org/dist/v24.23.0/node-v24.23.0.tar.gz#5b45260afda3f73fa69f312ad0dc832884b8ee19b4c2197a84f495db785ad71e"
