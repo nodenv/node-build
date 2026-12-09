@@ -14,19 +14,20 @@ It is available as a plugin for [nodenv][] as the `nodenv install` command, or a
 <!-- toc -->
 
 - [Installation](#installation)
-  * [Upgrading](#upgrading)
-    + [Updating available build versions](#updating-available-build-versions)
+  - [Homebrew package manager](#homebrew-package-manager)
+  - [Clone as nodenv plugin using Git](#clone-as-nodenv-plugin-using-git)
+  - [Install manually as a standalone program](#install-manually-as-a-standalone-program)
 - [Usage](#usage)
-  * [Basic Usage](#basic-usage)
-  * [Advanced Usage](#advanced-usage)
-    + [Binaries](#binaries)
-    + [Custom Build Definitions](#custom-build-definitions)
-    + [Custom Build Configuration](#custom-build-configuration)
-    + [Applying Patches](#applying-patches)
-    + [Checksum Verification](#checksum-verification)
-    + [Package Mirrors](#package-mirrors)
-    + [Keeping the build directory after installation](#keeping-the-build-directory-after-installation)
-    + [Retry installation without v/node-/node-v prefix](#retry-installation-without-vnode-node-v-prefix)
+  - [Basic Usage](#basic-usage)
+  - [Advanced Usage](#advanced-usage)
+    - [Binaries](#binaries)
+    - [Custom Build Definitions](#custom-build-definitions)
+    - [Custom Build Configuration](#custom-build-configuration)
+    - [Applying Patches](#applying-patches)
+    - [Checksum Verification](#checksum-verification)
+    - [Package Mirrors](#package-mirrors)
+    - [Keeping the build directory after installation](#keeping-the-build-directory-after-installation)
+    - [Retry installation without v/node-/node-v prefix](#retry-installation-without-vnode-node-v-prefix)
 - [Getting Help](#getting-help)
 - [Credits](#credits)
 
@@ -35,28 +36,33 @@ It is available as a plugin for [nodenv][] as the `nodenv install` command, or a
 ## Installation
 
 ### Homebrew package manager
+
 ```sh
 brew install node-build
 ```
 
 Upgrade with:
+
 ```sh
 brew upgrade node-build
 ```
 
-### Clone as nodenv plugin using git
+### Clone as nodenv plugin using Git
+
 ```sh
 git clone https://github.com/nodenv/node-build.git "$(nodenv root)"/plugins/node-build
 ```
 
 Upgrade with:
+
 ```sh
 git -C "$(nodenv root)"/plugins/node-build pull
 ```
 
 ### Install manually as a standalone program
 
-First, download a tarball from https://github.com/nodenv/node-build/releases/latest. Then:
+First, download a tarball from the [latest release](https://github.com/nodenv/node-build/releases/latest). Then:
+
 ```sh
 tar -xzf node-build-*.tar.gz
 PREFIX=/usr/local ./node-build-*/install.sh
@@ -82,6 +88,7 @@ $ node-build 10.13.0 ~/local/node-10.13.0  # installs Node 10.13.0 to ~/local/no
 Firstly, if a precompiled binary exists for your platform, node-build downloads and installs it.
 Otherwise it will build node from source.
 Basically, what node-build does when installing a Node version is this:
+
 - Downloads an official tarball of Node source code;
 - Extracts the archive into a temporary directory on your system;
 - Executes `./configure --prefix=/path/to/destination` in the source code;
@@ -110,7 +117,7 @@ It generates the standard build definitions for releases available from nodejs.o
 This allows you to install node versions as soon as they are available from nodejs.org,
 without waiting for node-build itself to provide them. Once installed:
 
-``` shell
+```shell
 nodenv update-version-defs
 ```
 
@@ -118,31 +125,31 @@ nodenv update-version-defs
 
 The build process may be configured through the following environment variables:
 
-| Variable                        | Function                                                                                           |
-| ------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `TMPDIR`                        | Where temporary files are stored.                                                                  |
-| `NODE_BUILD_BUILD_PATH`         | Where sources are downloaded and built. (Default: a timestamped subdirectory of `TMPDIR`)          |
-| `NODE_BUILD_CACHE_PATH`         | Where to cache downloaded package files. (Default: `~/.nodenv/cache` if invoked as nodenv plugin)  |
-| `NODE_BUILD_HTTP_CLIENT`        | One of `aria2c`, `curl`, or `wget` to use for downloading. (Default: first one found in PATH)      |
-| `NODE_BUILD_ARIA2_OPTS`         | Additional options to pass to `aria2c` for downloading.                                            |
-| `NODE_BUILD_CURL_OPTS`          | Additional options to pass to `curl` for downloading.                                              |
-| `NODE_BUILD_WGET_OPTS`          | Additional options to pass to `wget` for downloading.                                              |
-| `NODE_BUILD_MIRROR_CMD`         | A command to construct the package mirror URL.                                                     |
-| `NODE_BUILD_MIRROR_URL`         | Custom mirror URL root.                                                                            |
-| `NODE_BUILD_MIRROR_PACKAGE_URL` | Custom complete mirror URL (e.g. http://mirror.example.com/package-1.0.0.tar.gz).                  |
-| `NODE_BUILD_SKIP_MIRROR`        | Bypass the download mirror and fetch all package files from their original URLs.                   |
-| `NODE_BUILD_ROOT`               | Custom build definition directory. (Default: `share/node-build`)                                   |
-| `NODE_BUILD_TARBALL_OVERRIDE`   | Override the URL to fetch the node tarball from, optionally followed by `#checksum`.               |
-| `NODE_BUILD_DEFINITIONS`        | Additional paths to search for build definitions. (Colon-separated list)                           |
-| `CC`                            | Path to the C compiler.                                                                            |
-| `NODE_CFLAGS`                   | Additional `CFLAGS` options (_e.g.,_ to override `-O3`).                                           |
-| `CONFIGURE_OPTS`                | Additional `./configure` options.                                                                  |
-| `MAKE`                          | Custom `make` command (_e.g.,_ `gmake`).                                                           |
-| `MAKE_OPTS` / `MAKEOPTS`        | Additional `make` options.                                                                         |
-| `MAKE_INSTALL_OPTS`             | Additional `make install` options.                                                                 |
-| `NODE_CONFIGURE_OPTS`           | Additional `./configure` options (applies only to Node source).                                    |
-| `NODE_MAKE_OPTS`                | Additional `make` options (applies only to Node source).                                           |
-| `NODE_MAKE_INSTALL_OPTS`        | Additional `make install` options (applies only to Node source).                                   |
+| Variable                        | Function                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `TMPDIR`                        | Where temporary files are stored.                                                                 |
+| `NODE_BUILD_BUILD_PATH`         | Where sources are downloaded and built. (Default: a timestamped subdirectory of `TMPDIR`)         |
+| `NODE_BUILD_CACHE_PATH`         | Where to cache downloaded package files. (Default: `~/.nodenv/cache` if invoked as nodenv plugin) |
+| `NODE_BUILD_HTTP_CLIENT`        | One of `aria2c`, `curl`, or `wget` to use for downloading. (Default: first one found in PATH)     |
+| `NODE_BUILD_ARIA2_OPTS`         | Additional options to pass to `aria2c` for downloading.                                           |
+| `NODE_BUILD_CURL_OPTS`          | Additional options to pass to `curl` for downloading.                                             |
+| `NODE_BUILD_WGET_OPTS`          | Additional options to pass to `wget` for downloading.                                             |
+| `NODE_BUILD_MIRROR_CMD`         | A command to construct the package mirror URL.                                                    |
+| `NODE_BUILD_MIRROR_URL`         | Custom mirror URL root.                                                                           |
+| `NODE_BUILD_MIRROR_PACKAGE_URL` | Custom complete mirror URL (e.g. `http://mirror.example.com/package-1.0.0.tar.gz`).               |
+| `NODE_BUILD_SKIP_MIRROR`        | Bypass the download mirror and fetch all package files from their original URLs.                  |
+| `NODE_BUILD_ROOT`               | Custom build definition directory. (Default: `share/node-build`)                                  |
+| `NODE_BUILD_TARBALL_OVERRIDE`   | Override the URL to fetch the node tarball from, optionally followed by `#checksum`.              |
+| `NODE_BUILD_DEFINITIONS`        | Additional paths to search for build definitions. (Colon-separated list)                          |
+| `CC`                            | Path to the C compiler.                                                                           |
+| `NODE_CFLAGS`                   | Additional `CFLAGS` options (_e.g.,_ to override `-O3`).                                          |
+| `CONFIGURE_OPTS`                | Additional `./configure` options.                                                                 |
+| `MAKE`                          | Custom `make` command (_e.g.,_ `gmake`).                                                          |
+| `MAKE_OPTS` / `MAKEOPTS`        | Additional `make` options.                                                                        |
+| `MAKE_INSTALL_OPTS`             | Additional `make install` options.                                                                |
+| `NODE_CONFIGURE_OPTS`           | Additional `./configure` options (applies only to Node source).                                   |
+| `NODE_MAKE_OPTS`                | Additional `make` options (applies only to Node source).                                          |
+| `NODE_MAKE_INSTALL_OPTS`        | Additional `make install` options (applies only to Node source).                                  |
 
 #### Applying Patches
 
@@ -171,13 +178,14 @@ To speed up downloads, node-build can fetch package files from a mirror.
 To benefit from this, the packages must specify their checksum:
 
 ```sh
- # example:
- install_package "node-v12.0.0" "https://nodejs.org/dist/v12.0.0/node-v12.0.0.tar.gz#<SHA2>"
+# example:
+install_package "node-v12.0.0" "https://nodejs.org/dist/v12.0.0/node-v12.0.0.tar.gz#<SHA2>"
 ```
 
 node-build will first try to fetch this package from `$NODE_BUILD_MIRROR_URL/<SHA2>`
 (note: this is the complete URL), where `<SHA2>` is the checksum for the file. It
 will fall back to downloading the package from the original location if:
+
 - the package was not found on the mirror;
 - the mirror is down;
 - the download is corrupt, i.e. the file's checksum doesn't match;
@@ -190,7 +198,7 @@ If a mirror site doesn't conform to the above URL format, you can specify the
 complete URL by setting `NODE_BUILD_MIRROR_PACKAGE_URL`. It behaves the same as
 `NODE_BUILD_MIRROR_URL` except being a complete URL.
 
-For more control over the construction of the mirror url, you can specify a command
+For more control over the construction of the mirror URL, you can specify a command
 by setting `NODE_BUILD_MIRROR_CMD`. node-build will invoke `NODE_BUILD_MIRROR_CMD`
 with two arguments: `package_url` and `checksum`. The provided command should
 print the desired mirror's complete package URL to `STDOUT`.
@@ -229,13 +237,13 @@ Be sure to include the full build log for build failures.
 Forked from [Sam Stephenson][]'s [ruby-build][] by [Will McKenzie][]
 and modified for node.
 
-  [nodenv]: https://github.com/nodenv/nodenv#readme
-  [definitions]: https://github.com/nodenv/node-build/tree/main/share/node-build
-  [wiki]: https://github.com/nodenv/node-build/wiki
-  [build-env]: https://github.com/nodenv/node-build/wiki#suggested-build-environment
-  [issue tracker]: https://github.com/nodenv/node-build/issues
-  [node-build-update-defs]: https://github.com/nodenv/node-build-update-defs
-  [Sam Stephenson]: https://github.com/sstephenson
-  [Will McKenzie]: https://github.com/oinutter
-  [ruby-build]: https://github.com/rbenv/ruby-build
-  [ruby-build wiki]: https://github.com/rbenv/ruby-build/wiki
+[nodenv]: https://github.com/nodenv/nodenv#readme
+[definitions]: https://github.com/nodenv/node-build/tree/main/share/node-build
+[wiki]: https://github.com/nodenv/node-build/wiki
+[build-env]: https://github.com/nodenv/node-build/wiki#suggested-build-environment
+[issue tracker]: https://github.com/nodenv/node-build/issues
+[node-build-update-defs]: https://github.com/nodenv/node-build-update-defs
+[Sam Stephenson]: https://github.com/sstephenson
+[Will McKenzie]: https://github.com/oinutter
+[ruby-build]: https://github.com/rbenv/ruby-build
+[ruby-build wiki]: https://github.com/rbenv/ruby-build/wiki
