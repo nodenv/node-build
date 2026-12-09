@@ -1,0 +1,10 @@
+binary aix-ppc64 "https://nodejs.org/dist/v26.15.0/node-v26.15.0-aix-ppc64.tar.gz#2d4e06921febd1ee1356af7a6bfb2a56b25a18a648a89d6041e6dfbe27380cca"
+binary darwin-arm64 "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz#6de622de10ad1bd66a25d6d5d9cef09aafc9b9985a79e83dfa0d52f0c93be406"
+binary darwin-x64 "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-x64.tar.gz#4cb7bb2d4757f21159359588d340a77df31c6055af4948e0891de910474f7f06"
+binary linux-arm64 "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-arm64.tar.gz#7fee839b2ac4e5f1ed4cf56c2e484b317e9ca8e06b7829fa10ba465a98251e67"
+binary linux-ppc64le "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-ppc64le.tar.gz#d7df208f1d43a279cbce9eaa9e63b2a579456402ef27f8088b64d872d5d040bc"
+binary linux-s390x "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-s390x.tar.gz#182ba871b1346fcfddd43f0961135464c6694863669d876f7e846325616cb2c4"
+binary linux-x64-musl "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64-musl.tar.gz#1185c0f0c81e4ae00f307b783b22d64b15e9f6b048666e35f4d7c199808ef820"
+binary linux-x64 "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.gz#a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc0c0"
+
+install_package "node-v26.15.0" "https://nodejs.org/dist/v26.15.0/node-v26.15.0.tar.gz#8f9969be7f77b5814ac1981cd1f1c1b5bb1dce45f48f9d7632670f41611c648c"
