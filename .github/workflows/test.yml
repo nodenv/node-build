@@ -26,7 +26,7 @@ jobs:
       - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with: { egress-policy: audit }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { fetch-depth: 0 }
+        with: { fetch-depth: 0, persist-credentials: false }
       - uses: redhat-plumbers-in-action/differential-shellcheck@f51c7c0d32777d00de777131d25918617a246415 # v5.5.7
         with:
           severity: error # TODO strengthen
@@ -38,6 +38,7 @@ jobs:
       - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with: { egress-policy: audit }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
       - run: npm ci
 
       - run: npm run lint:lts
@@ -48,11 +49,11 @@ jobs:
       - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with: { egress-policy: audit }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { fetch-depth: 0 }
+        with: { fetch-depth: 0, persist-credentials: false }
       - run: npm ci
 
         # FIXME workaround https://github.com/actions/checkout/issues/910
       - if: github.event_name == 'pull_request'
-        run: npm run lint:checksums -- origin/${{github.base_ref}}
+        run: npm run lint:checksums -- "origin/${GITHUB_BASE_REF}"
       - run: npm run lint:checksums -- HEAD^
         if: github.event_name == 'push'
