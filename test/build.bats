@@ -1,4 +1,5 @@
 #!/usr/bin/env bats
+# shellcheck disable=SC2030,SC2031
 
 load test_helper
 export NODE_BUILD_CACHE_PATH="$BATS_TMPDIR/cache"
@@ -22,8 +23,10 @@ executable() {
 
 cached_tarball() {
   mkdir -p "$NODE_BUILD_CACHE_PATH"
+  # shellcheck disable=SC2164 # bats fails if pushd/popd does
   pushd "$NODE_BUILD_CACHE_PATH" >/dev/null
   tarball "$@"
+  # shellcheck disable=SC2164 # bats fails if pushd/popd does
   popd >/dev/null
 }
 
@@ -262,7 +265,7 @@ OUT
   stub_repeated uname "-s : echo FreeBSD"
   MAKE=gmake stub_make_install
 
-  MAKE= install_fixture definitions/vanilla-node
+  MAKE='' install_fixture definitions/vanilla-node
   assert_success
 
   unstub gmake

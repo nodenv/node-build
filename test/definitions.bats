@@ -1,6 +1,8 @@
 #!/usr/bin/env bats
+# shellcheck disable=SC2030,SC2031
 
 load test_helper
+# shellcheck disable=SC2012
 NUM_DEFINITIONS="$(ls "$BATS_TEST_DIRNAME"/../share/node-build | wc -l)"
 
 @test "list all local definitions" {

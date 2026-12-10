@@ -13,6 +13,7 @@ export -n NODE_CONFIGURE_OPTS
 
   stub_repeated uname '-s : echo Darwin'
   stub sw_vers '-productVersion : echo 10.10'
+  # shellcheck disable=SC2016
   stub make \
     'echo "make $(inspect_args "$@")"' \
     'echo "make $(inspect_args "$@")"'
