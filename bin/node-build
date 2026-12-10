@@ -182,6 +182,11 @@ num_cpu_cores() {
   echo "${num:-2}"
 }
 
+system_is_muslc() {
+  # musl's ldd prints its version to stderr and exits non-zero
+  ldd --version 2>&1 | grep -qw musl
+}
+
 platform() {
   local arch os distro
 
@@ -193,6 +198,10 @@ platform() {
   esac
 
   os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+
+  if [ "$os" = linux ] && system_is_muslc; then
+    arch="$arch-musl"
+  fi
 
   if type -p lsb_release >/dev/null; then
     case "$(lsb_release -sir)" in
