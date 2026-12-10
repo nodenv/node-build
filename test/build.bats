@@ -262,7 +262,7 @@ OUT
   stub_repeated uname "-s : echo FreeBSD"
   MAKE=gmake stub_make_install
 
-  MAKE= install_fixture definitions/vanilla-node
+  MAKE='' install_fixture definitions/vanilla-node
   assert_success
 
   unstub gmake

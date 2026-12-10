@@ -211,12 +211,11 @@ platform() {
 
 matches_platform() {
   local match="$1"
-  local -a platform
-  IFS=: platform=( $(platform) )
-  IFS="$OLDIFS"
+  local -a parts
+  IFS=: read -r -a parts <<<"$(platform)"
 
-  [ "${platform[1]}-${platform[0]}" = "$match" ] ||
-  [ "${platform[2]}-${platform[0]}" = "$match" ]
+  [ "${parts[1]}-${parts[0]}" = "$match" ] ||
+  [ "${parts[2]}-${parts[0]}" = "$match" ]
 }
 
 mirror() {
@@ -499,7 +498,7 @@ fetch_tarball() {
     package_url="${package_url%%#*}"
 
     if [ -z "$NODE_BUILD_SKIP_MIRROR" ]; then
-      mirror_url="$("${NODE_BUILD_MIRROR_CMD:-mirror}" $package_url $checksum 2>&4)" || unset mirror_url
+      mirror_url="$("${NODE_BUILD_MIRROR_CMD:-mirror}" "$package_url" "$checksum" 2>&4)" || unset mirror_url
     fi
   fi
 
@@ -807,13 +806,13 @@ after_install_package() {
 fix_jxcore_directory_structure() {
   {
     mkdir -p "$PREFIX_PATH/bin"
-    pushd "$PREFIX_PATH/bin"
+    pushd "$PREFIX_PATH/bin" || return 1
     if [ -x ../jx ]; then
       mv -f ../jx .
     fi
     ln -sf jx node
     ln -sf ../libexec/.jx/npm/bin/npm-cli.js npm
-    popd
+    popd || return 1
   } >&4
 }
 
