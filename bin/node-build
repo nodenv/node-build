@@ -172,8 +172,8 @@ num_cpu_cores() {
 }
 
 system_is_muslc() {
-  # Implicit return
-  ldd /bin/sh | grep -qw musl
+  # musl's ldd prints its version to stderr and exits non-zero
+  ldd --version 2>&1 | grep -qw musl
 }
 
 platform() {
@@ -186,11 +186,11 @@ platform() {
     i[36]86* | [ix]86pc )      arch=x86 ;;
   esac
 
-  if system_is_muslc; then
+  os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+
+  if [ "$os" = linux ] && system_is_muslc; then
     arch="$arch-musl"
   fi
-
-  os="$(uname -s | tr '[:upper:]' '[:lower:]')"
 
   if type -p lsb_release >/dev/null; then
     case "$(lsb_release -sir)" in
