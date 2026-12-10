@@ -155,13 +155,13 @@ DEFINITION="${ARGUMENTS[0]}"
 # after the installation process.
 declare -a before_hooks after_hooks
 
-# shellcheck disable=SC2317
+# shellcheck disable=SC2317,SC2329
 before_install() {
   local hook="$1"
   before_hooks["${#before_hooks[@]}"]="$hook"
 }
 
-# shellcheck disable=SC2317
+# shellcheck disable=SC2317,SC2329
 after_install() {
   local hook="$1"
   after_hooks["${#after_hooks[@]}"]="$hook"

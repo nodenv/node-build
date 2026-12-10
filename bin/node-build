@@ -1003,6 +1003,7 @@ if [ "${#ARGUMENTS[@]}" -gt 2 ]; then
 fi
 
 if [ "${#EXTRA_ARGUMENTS[@]}" -gt 0 ]; then
+  # shellcheck disable=SC2034 # used indirectly by build_package_standard
   NODE_CONFIGURE_OPTS_ARRAY=("${EXTRA_ARGUMENTS[@]}")
 fi
 
@@ -1102,6 +1103,7 @@ WGET_OPTS="${NODE_BUILD_WGET_OPTS} ${IPV4+--inet4-only} ${IPV6+--inet6-only}"
 
 SEED="$(date "+%Y%m%d%H%M%S").$$"
 LOG_PATH="${TMP}/node-build.${SEED}.log"
+# shellcheck disable=SC2034 # available to definitions
 NODE_BIN="${PREFIX_PATH}/bin/node"
 
 if [ -z "$NODE_BUILD_BUILD_PATH" ]; then
