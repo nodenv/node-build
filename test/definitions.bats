@@ -103,7 +103,7 @@ iojs-3.3.1"
   export NODE_BUILD_ROOT="$BATS_TMPDIR"
   mkdir -p "${NODE_BUILD_ROOT}/share/node-build"
 
- eol_versions="17.0.0
+  eol_versions="17.0.0
 17.9.1
 19.0.0
 19.9.0

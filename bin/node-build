@@ -175,7 +175,7 @@ num_cpu_cores() {
     ;;
   * )
     num="$({ getconf _NPROCESSORS_ONLN ||
-             grep -c ^processor /proc/cpuinfo; } 2>/dev/null)"
+             grep -c ^processor /proc/cpuinfo; } 2>/dev/null)" # editorconfig-checker-disable-line
     num="${num#0}"
     ;;
   esac
@@ -1059,10 +1059,12 @@ fi
 tmp_executable="${TMP}/node-build-test.$$"
 noexec=""
 if mkdir -p "$TMP" && touch "$tmp_executable" 2>/dev/null; then
+  # editorconfig-checker-disable
   cat > "$tmp_executable" <<-EOF
 	#!${BASH}
 	exit 0
 	EOF
+  # editorconfig-checker-enable
   chmod +x "$tmp_executable"
 else
   echo "node-build: TMPDIR=$TMP is set to a non-accessible location" >&2
