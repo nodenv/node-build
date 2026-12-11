@@ -1,13 +1,13 @@
-= ruby-build(1)
+= node-build(1)
 Mislav Marohnić
 :doctype: manpage
-:man manual: ruby-build Manual
-:man source: ruby-build {version}
+:man manual: node-build Manual
+:man source: node-build {version}
 :man-linkstyle: pass:[blue R < >]
 
 == Name
 
-ruby-build - Download, compile, and install a version of Ruby.
+node-build - Download, compile, and install a version of Node.
 
 == Synopsis
 

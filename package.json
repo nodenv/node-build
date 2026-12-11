@@ -21,8 +21,12 @@
   },
   "directories": {
     "bin": "bin",
+    "man": "share/man",
     "test": "test"
   },
+  "man": [
+    "share/man/man1/node-build.1"
+  ],
   "files": [
     "bin",
     "etc",
@@ -30,21 +34,25 @@
   ],
   "scripts": {
     "clean": "git clean -f -- share",
+    "prepare": "npm run man && script/version-sync",
     "start": "bin/node-build",
     "scrape-definitions": "nodenv-update-version-defs --nodejs --chakracore --graal -d share/node-build/",
     "commit-definitions": "npm explore @nodenv/node-build-update-defs -- npm run defs:commit --",
     "submit-definitions": "npm explore @nodenv/node-build-update-defs -- npm run defs:submit --",
     "test": "bats ${CI:+--tap} test",
+    "man": "asciidoctor -b manpage -a version=$npm_package_version -r @asciidoctor/manpage-converter share/man/**/*.adoc",
     "lint": "git ls-files bin script **/*.*sh | xargs shellcheck",
     "lint:lts": "npm explore @nodenv/node-build-update-defs -- npm run defs:lint:lts -- \"$PWD/share/node-build\"",
     "lint:checksums": "npm explore @nodenv/node-build-update-defs -- npm run defs:verify --",
     "preversion": "script/preversion",
-    "version": "script/version-sync",
+    "version": "npm run prepare && git add -u",
     "postversion": "git push --follow-tags",
     "unmerged": "git for-each-ref refs/rbtags --format='%(creatordate:short) %(refname:short) https://github.com/rbenv/ruby-build/releases/tag/%(refname:lstrip=-1)' --no-merged"
   },
   "devDependencies": {
+    "@asciidoctor/manpage-converter": "1",
     "@nodenv/node-build-update-defs": "2",
+    "asciidoctor": "4",
     "bats": "1",
     "bats-assert": "2",
     "bats-mock": "1",
