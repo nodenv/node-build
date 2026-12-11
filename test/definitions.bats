@@ -1,14 +1,26 @@
 #!/usr/bin/env bats
+# shellcheck disable=SC2030,SC2031
 
 load test_helper
+# shellcheck disable=SC2012
 NUM_DEFINITIONS="$(ls "$BATS_TEST_DIRNAME"/../share/node-build | wc -l)"
 
 @test "list all local definitions" {
+  export NODE_BUILD_DEFINITIONS="${BATS_TMPDIR}/definitions"
+  mkdir -p "$NODE_BUILD_DEFINITIONS"
+  touch "${NODE_BUILD_DEFINITIONS}/23.0.0-alpha.1"
+  touch "${NODE_BUILD_DEFINITIONS}/24.0.0-rc.1"
+
   run node-build --definitions
   assert_success
   assert_output --partial "0.10.40"
   assert_output --partial "iojs-3.3.1"
-  assert [ "${#lines[*]}" -eq "$NUM_DEFINITIONS" ]
+  assert_output --partial "22.x-dev"
+  assert_output --partial "22.x-next"
+  assert_output --partial "chakracore-nightly"
+  assert_output --partial "23.0.0-alpha.1"
+  assert_output --partial "24.0.0-rc.1"
+  assert [ "${#lines[*]}" -eq "$((NUM_DEFINITIONS + 2))" ]
 }
 
 @test "custom NODE_BUILD_ROOT: nonexistent" {
@@ -93,7 +105,7 @@ iojs-3.3.1"
   export NODE_BUILD_ROOT="$BATS_TMPDIR"
   mkdir -p "${NODE_BUILD_ROOT}/share/node-build"
 
- eol_versions="17.0.0
+  eol_versions="17.0.0
 17.9.1
 19.0.0
 19.9.0
@@ -113,12 +125,16 @@ iojs-3.0.0
 iojs-3.3.1"
 
 pre_versions="9.x-dev
+22.x-next
+22.2.0-alpha.1
+22.2.0-rc.1
+23.0.0-alpha.1
+23.0.0-alpha.2
 chakracore-nightly
-graal+ce-1.0.0-rc1
-"
+graal+ce-1.0.0-rc1"
 
-  all_versions=$eol_versions\
-$pre_versions"
+  all_versions="$eol_versions
+$pre_versions
 18.0.0
 18.20.2
 20.0.0

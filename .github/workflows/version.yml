@@ -4,7 +4,7 @@ on:
   schedule: [{ cron: "0 10 * * *" }] # daily: https://crontab.guru/#0_10_*_*_*
   workflow_dispatch:
     inputs:
-      version:
+      version: # checkov:skip=CKV_GHA_7
         description: "An explicit version (or major|minor|patch) to tag."
         default: ""
         required: false
@@ -16,28 +16,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@20cf305ff2072d973412fa9b1e3a4f227bda3c76 # v2.14.0
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           token: ${{ secrets.BOT_TOKEN }}
+          persist-credentials: true # need creds for subsequent git ops
 
       - if: ${{ !inputs.version }}
         run: |-
           npm run preversion --silent -- -o -v -- share/node-build || status=$?
           case "${status:-0}" in
-            0) echo "bump=patch" >> $GITHUB_ENV;;
+            0) echo "bump=patch" >> "$GITHUB_ENV";;
             1) exit 0;; # exit successfully to mask error, but don't release
-            *) exit $status ;; # all other error codes are true failures
+            *) exit "$status" ;; # all other error codes are true failures
           esac
 
       - if: ${{ inputs.version || env.bump }}
-        run: npm version ${{ inputs.version || env.bump }}
+        run: npm version "$NEWVERSION"
         env:
           GIT_AUTHOR_NAME: ${{ vars.NODENV_BOT_NAME }}
           GIT_AUTHOR_EMAIL: ${{ vars.NODENV_BOT_EMAIL }}
           GIT_COMMITTER_NAME: ${{ vars.GHA_BOT_NAME }}
           GIT_COMMITTER_EMAIL: ${{ vars.GHA_BOT_EMAIL }}
+          NEWVERSION: ${{ inputs.version || env.bump }}

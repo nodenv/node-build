@@ -25,6 +25,7 @@ setup() {
 
   PATH="$clean_path" install_fixture definitions/without-checksum
   assert_failure
+  # shellcheck disable=SC2016
   assert_output --partial 'error: install `curl`, `wget`, or `aria2c` to download packages'
 }
 

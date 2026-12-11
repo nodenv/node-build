@@ -1,7 +1,6 @@
 before_install_package() {
-  build_package_warn_lts_maintenance "$1"
+  build_package_warn_eol "$1"
 }
-
 
 binary aix-ppc64 "https://nodejs.org/dist/v20.2.0/node-v20.2.0-aix-ppc64.tar.gz#40cd0361b75fb13b5cb6edf9113c48b0771dae961750622030c82dff2ac30911"
 binary darwin-arm64 "https://nodejs.org/dist/v20.2.0/node-v20.2.0-darwin-arm64.tar.gz#8dd23fb204b2c239239085761ccae232c5cdc129f633489598a8759248e5f063"

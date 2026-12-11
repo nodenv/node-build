@@ -15,7 +15,7 @@
 #   --version        Show version of node-build
 #
 
-NODE_BUILD_VERSION=5.4.26
+NODE_BUILD_VERSION=5.4.65
 
 OLDIFS="$IFS"
 
@@ -175,11 +175,16 @@ num_cpu_cores() {
     ;;
   * )
     num="$({ getconf _NPROCESSORS_ONLN ||
-             grep -c ^processor /proc/cpuinfo; } 2>/dev/null)"
+      grep -c ^processor /proc/cpuinfo; } 2>/dev/null)"
     num="${num#0}"
     ;;
   esac
   echo "${num:-2}"
+}
+
+system_is_muslc() {
+  # musl's ldd prints its version to stderr and exits non-zero
+  ldd --version 2>&1 | grep -qw musl
 }
 
 platform() {
@@ -193,6 +198,10 @@ platform() {
   esac
 
   os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+
+  if [ "$os" = linux ] && system_is_muslc; then
+    arch="$arch-musl"
+  fi
 
   if type -p lsb_release >/dev/null; then
     case "$(lsb_release -sir)" in
@@ -211,12 +220,11 @@ platform() {
 
 matches_platform() {
   local match="$1"
-  local -a platform
-  IFS=: platform=( $(platform) )
-  IFS="$OLDIFS"
+  local -a parts
+  IFS=: read -r -a parts <<<"$(platform)"
 
-  [ "${platform[1]}-${platform[0]}" = "$match" ] ||
-  [ "${platform[2]}-${platform[0]}" = "$match" ]
+  [ "${parts[1]}-${parts[0]}" = "$match" ] ||
+  [ "${parts[2]}-${parts[0]}" = "$match" ]
 }
 
 mirror() {
@@ -499,7 +507,7 @@ fetch_tarball() {
     package_url="${package_url%%#*}"
 
     if [ -z "$NODE_BUILD_SKIP_MIRROR" ]; then
-      mirror_url="$("${NODE_BUILD_MIRROR_CMD:-mirror}" $package_url $checksum 2>&4)" || unset mirror_url
+      mirror_url="$("${NODE_BUILD_MIRROR_CMD:-mirror}" "$package_url" "$checksum" 2>&4)" || unset mirror_url
     fi
   fi
 
@@ -792,13 +800,13 @@ after_install_package() {
 fix_jxcore_directory_structure() {
   {
     mkdir -p "$PREFIX_PATH/bin"
-    pushd "$PREFIX_PATH/bin"
+    pushd "$PREFIX_PATH/bin" || return 1
     if [ -x ../jx ]; then
       mv -f ../jx .
     fi
     ln -sf jx node
     ln -sf ../libexec/.jx/npm/bin/npm-cli.js npm
-    popd
+    popd || return 1
   } >&4
 }
 
@@ -886,7 +894,7 @@ list_maintained_versions() {
 }
 
 exclude_prereleases() {
-  grep -vE -e'-(dev|next|rc|nightly)'
+  grep -vE -e'-(alpha|dev|next|rc|nightly)'
 }
 
 extract_latest_versions() {
@@ -977,6 +985,7 @@ if [ "${#ARGUMENTS[@]}" -gt 2 ]; then
 fi
 
 if [ "${#EXTRA_ARGUMENTS[@]}" -gt 0 ]; then
+  # shellcheck disable=SC2034 # used indirectly by build_package_standard
   NODE_CONFIGURE_OPTS_ARRAY=("${EXTRA_ARGUMENTS[@]}")
 fi
 
@@ -1032,10 +1041,10 @@ fi
 tmp_executable="${TMP}/node-build-test.$$"
 noexec=""
 if mkdir -p "$TMP" && touch "$tmp_executable" 2>/dev/null; then
-  cat > "$tmp_executable" <<-EOF
-	#!${BASH}
-	exit 0
-	EOF
+  cat > "$tmp_executable" <<EOF
+#!${BASH}
+exit 0
+EOF
   chmod +x "$tmp_executable"
 else
   echo "node-build: TMPDIR=$TMP is set to a non-accessible location" >&2
@@ -1076,6 +1085,7 @@ WGET_OPTS="${NODE_BUILD_WGET_OPTS} ${IPV4+--inet4-only} ${IPV6+--inet6-only}"
 
 SEED="$(date "+%Y%m%d%H%M%S").$$"
 LOG_PATH="${TMP}/node-build.${SEED}.log"
+# shellcheck disable=SC2034 # available to definitions
 NODE_BIN="${PREFIX_PATH}/bin/node"
 
 if [ -z "$NODE_BUILD_BUILD_PATH" ]; then

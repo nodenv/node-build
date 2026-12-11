@@ -6,6 +6,7 @@ export NODENV_ROOT="${BATS_TMPDIR}/nodenv"
 setup() {
   stub nodenv-hooks 'install : true'
   stub nodenv-rehash 'true'
+  # shellcheck disable=SC2016
   stub nodenv-version-file 'echo $NODENV_ROOT/version'
   mkdir -p "$NODENV_ROOT"
   echo "system" > "$NODENV_ROOT/version"
@@ -28,6 +29,7 @@ stub_node_build() {
 }
 
 @test "install with flags" {
+  # shellcheck disable=SC2016
   stub_node_build 'echo "node-build $(inspect_args "$@")"'
 
   run nodenv-install -kpv 4.1.2 -- --with-configure-opt="hello world"
@@ -54,6 +56,7 @@ OUT
 }
 
 @test "install nodenv local version by default" {
+  # shellcheck disable=SC2016
   stub_node_build 'echo node-build "$1"'
   stub nodenv-local 'echo 4.1.2'
 
@@ -140,6 +143,7 @@ OUT
 
 @test "no build definitions from plugins" {
   refute [ -e "${NODENV_ROOT}/plugins" ]
+  # shellcheck disable=SC2016
   stub_node_build 'echo $NODE_BUILD_DEFINITIONS'
 
   run nodenv-install 4.1.2
