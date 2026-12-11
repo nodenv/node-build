@@ -74,10 +74,10 @@ PREFIX=/usr/local ./node-build-*/install.sh
 
 ```sh
 # As a standalone program
-$ node-build --list                        # lists latest stable releases for each Node
-$ node-build --definitions                 # lists all definitions, including outdated ones
-$ node-build 10.13.0 ~/local/node-10.13.0  # installs Node 10.13.0 to ~/local/node-10.13.0
-$ node-build -d node-10.13.0 ~/local       # alternate form for the previous example
+$ node-build --list                         # lists latest stable releases for each Node
+$ node-build --definitions                  # lists all definitions, including outdated ones
+$ node-build 10.13.0 ~/.nodes/node-10.13.0  # installs Node 10.13.0 to ~/.nodes/node-10.13.0
+$ node-build -d node-10.13.0 ~/.nodes       # alternate form for the previous example
 
 # As a nodenv plugin
 $ nodenv install 10.13.0  # installs Node 10.13.0 to ~/.nodenv/versions/10.13.0
@@ -107,7 +107,30 @@ instead of compiling from source. To force compilation, pass the `-c` or
 
 #### Custom Build Definitions
 
-To install a version of Node that is not recognized by node-build, you can specify the path to a custom build definition file in place of a Node version number.
+To install a version of Node that is not available in node-build, you can specify the path to a custom build definition file in place of a Node version number.
+
+```sh
+# As a standalone program
+$ node-build -d /path/to/22-custom /opt/nodes  # installs to /opt/nodes/22-custom
+
+# As a nodenv plugin
+$ nodenv install /path/to/22-custom            # installs to $(nodenv root)/versions/22-custom
+```
+
+You can also provide a _directory_ of custom build definition files.
+The path(s) will be searched along with node-build's bundled `share/node-build/` directory.
+(Perhaps a collection of 3rd-party build definitions published as a git repo,
+or an organization's custom build definitions distributed in-house.)
+
+```sh
+# As a standalone program
+$ NODE_BUILD_DEFINITIONS=/path/to/custom/defs node-build --definitions            # lists all available versions of Node, including custom defs
+$ NODE_BUILD_DEFINITIONS=/path/to/custom/defs node-build -d 23-custom /opt/nodes  # installs to /opt/nodes/23-custom
+
+# As a nodenv plugin
+$ NODE_BUILD_DEFINITIONS=/path/to/custom/defs nodenv install --list               # lists all available versions of Node, including custom defs
+$ NODE_BUILD_DEFINITIONS=/path/to/custom/defs nodenv install 23-custom            # installs to $(nodenv root)/versions/23-custom
+```
 
 Check out [default build definitions][definitions] as examples on how to write definition files.
 
