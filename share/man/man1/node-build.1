@@ -31,7 +31,7 @@
 node-build \- Download, compile, and install a version of Node
 .SH "SYNOPSIS"
 .sp
-node\-build [\-ckpv] \fI<definition>\fP \fI<prefix>\fP [\-\- \fI<configure\-args>\fP.\|.\|.]
+node\-build [\-cdvpk] \fI<definition>\fP \fI<prefix>\fP [\-\- \fI<configure\-args>\fP.\|.\|.]
 .br
 node\-build {\-\-list|\-\-definitions}
 .br
@@ -44,6 +44,9 @@ node\-build downloads, compiles, and installs a Node version named by the
 If the definition provides a precompiled binary for the current platform,
 node\-build installs that instead of compiling from source, unless the
 compile mode is activated.
+.sp
+The \fIdefinition\fP argument can optionally start with "node\-", in which case
+it resolves to a Node.js release that matches the version number that follows.
 .sp
 The \fIdefinition\fP argument can be a path to a file on disk, in which case
 it is sourced into node\-build as a bash script.
@@ -76,6 +79,11 @@ Show version of node\-build
 Force compilation even if a matching binary exists
 .RE
 .sp
+\fB\-d, \-\-dir\fP
+.RS 4
+Install the Node in the \fIprefix/definition\fP destination instead of directly in \fIprefix\fP
+.RE
+.sp
 \fB\-v, \-\-verbose\fP
 .RS 4
 Verbose mode: forward all build output to stdout/stderr
@@ -102,18 +110,37 @@ Resolve names to IPv6 addresses only
 .RE
 .SH "EXAMPLES"
 .sp
-Compile Node version 20.10.0 under \f(CR~/local\fP while tweaking some
-configuration options:
+Compile a Node version while tweaking some configuration options:
 .sp
 .if n .RS 4
 .nf
 .fam C
-$ node\-build \-\-compile 20.10.0 ~/local/node\-20.10.0 \-\- \-\-with\-intl=small\-icu
+$ node\-build \-\-compile 20.10.0 /path/to/destination \-\- \-\-with\-intl=small\-icu
 .fam
 .fi
 .if n .RE
 .sp
-Usage as nodenv plugin:
+Install a Node version to \f(CR~/local/node\-20.10.0\fP:
+.sp
+.if n .RS 4
+.nf
+.fam C
+$ node\-build \-\-dir node\-20.10.0 ~/local
+.fam
+.fi
+.if n .RE
+.sp
+Install a Node version to \f(CR~/.nodenv/versions/20.10.0\fP:
+.sp
+.if n .RS 4
+.nf
+.fam C
+$ node\-build \-\-dir 20.10.0 ~/.nodenv/versions
+.fam
+.fi
+.if n .RE
+.sp
+Usage as nodenv plugin, accomplishes the same as the previous example:
 .sp
 .if n .RS 4
 .nf

@@ -284,6 +284,50 @@ make install --globalmake NODEMAKE=true with spaces
 OUT
 }
 
+@test "nested install destination" {
+  export NODE_BUILD_CACHE_PATH="$FIXTURE_ROOT"
+
+  run node-build -d "$FIXTURE_ROOT"/definitions/without-checksum "$INSTALL_ROOT"
+  assert_success
+  refute [ -d "$INSTALL_ROOT"/bin ]
+  assert [ -x "$INSTALL_ROOT"/without-checksum/bin/package ]
+}
+
+@test "nested install destination with node prefix" {
+  cached_tarball "node-v4.0.0" configure
+
+  stub_make_install
+
+  mkdir -p "$TMP"/definitions
+  cat > "$TMP"/definitions/4.0.0 <<DEF
+install_package "node-v4.0.0" "http://nodejs.org/dist/v4.0.0/node-v4.0.0.tar.gz"
+DEF
+
+  NODE_BUILD_DEFINITIONS="$TMP"/definitions run node-build --dir node-4.0.0 "$INSTALL_ROOT"
+  assert_success
+
+  unstub make
+
+  assert_build_log <<OUT
+node-v4.0.0: [--prefix=$INSTALL_ROOT/node-4.0.0]
+make -j 2
+make install
+OUT
+}
+
+@test "definition file with node prefix" {
+  export NODE_BUILD_CACHE_PATH="$FIXTURE_ROOT"
+
+  cd "$TMP"
+  cat > node-123-internal <<DEF
+install_package "package-1.0.0" "http://example.com/packages/package-1.0.0.tar.gz" copy
+DEF
+
+  run node-build node-123-internal "$INSTALL_ROOT"
+  assert_success
+  assert [ -x "$INSTALL_ROOT"/bin/package ]
+}
+
 @test "custom relative install destination" {
   export NODE_BUILD_CACHE_PATH="$FIXTURE_ROOT"
 
