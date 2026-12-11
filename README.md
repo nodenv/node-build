@@ -81,7 +81,7 @@ $ node-build 10.13.0 ~/local/node-10.13.0  # installs Node 10.13.0 to ~/local/no
 $ nodenv install 10.13.0  # installs Node 10.13.0 to ~/.nodenv/versions/10.13.0
 ```
 
-> **Warning**
+> [!WARNING]
 > node-build mostly does not verify that system dependencies are present before downloading and attempting to compile Node from source. Please ensure that [all requisite libraries][build-env] such as build tools and development headers are already present on your system.
 
 Firstly, if a precompiled binary exists for your platform, node-build downloads and installs it.
