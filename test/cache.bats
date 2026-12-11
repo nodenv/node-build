@@ -5,7 +5,7 @@ export NODE_BUILD_SKIP_MIRROR=1
 export NODE_BUILD_CACHE_PATH="$TMP/cache"
 
 @test "packages are saved to download cache" {
-  stub curl "-q -o * -*S* http://example.com/* : cp $FIXTURE_ROOT/\${5##*/} \$3"
+  stub curl "-q -fL -o * http://example.com/* : cp $FIXTURE_ROOT/\${5##*/} \$4"
 
   mkdir -p "$NODE_BUILD_CACHE_PATH"
   install_fixture definitions/without-checksum
@@ -54,7 +54,7 @@ export NODE_BUILD_CACHE_PATH="$TMP/cache"
   export NODE_BUILD_SKIP_MIRROR=
   local checksum="ba988b1bb4250dee0b9dd3d4d722f9c64b2bacfc805d1b6eba7426bda72dd3c5"
   stub shasum true "echo invalid" "echo $checksum"
-  stub curl "-q -o * -*S* http://example.com/* : cp $FIXTURE_ROOT/package-1.0.0.tar.gz \$3"
+  stub curl "-q -fL -o * http://example.com/* : cp $FIXTURE_ROOT/package-1.0.0.tar.gz \$4"
 
   mkdir -p "$NODE_BUILD_CACHE_PATH"
   touch "${NODE_BUILD_CACHE_PATH}/package-1.0.0.tar.gz"
@@ -72,7 +72,8 @@ export NODE_BUILD_CACHE_PATH="$TMP/cache"
 
 
 @test "nonexistent cache directory is ignored" {
-  stub curl "-q -o * -*S* http://example.com/* : cp $FIXTURE_ROOT/\${5##*/} \$3"
+  stub curl "-q -fL -o * http://example.com/* : cp $FIXTURE_ROOT/\${5##*/} \$4"
+
   export NODE_BUILD_CACHE_PATH="${TMP}/nonexistent"
 
   install_fixture definitions/without-checksum

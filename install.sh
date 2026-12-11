@@ -14,9 +14,11 @@ fi
 BIN_PATH="${PREFIX}/bin"
 ETC_PATH="${PREFIX}/etc"
 SHARE_PATH="${PREFIX}/share/node-build"
+MAN_PATH="${PREFIX}/share/man/man1"
 
-mkdir -p "$BIN_PATH" "$ETC_PATH" "$SHARE_PATH"
+mkdir -p "$BIN_PATH" "$ETC_PATH" "$SHARE_PATH" "$MAN_PATH"
 
 install -p bin/* "$BIN_PATH"
 install -p -m 0644 etc/install/* "$ETC_PATH/install"
 install -p -m 0644 share/node-build/* "$SHARE_PATH"
+install -p -m 0644 share/man/man1/*.1 "$MAN_PATH"

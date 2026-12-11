@@ -4,7 +4,7 @@ load test_helper
 export NODE_BUILD_CACHE_PATH=
 
 setup() {
-  stub curl "-q -o * -*S* http://example.com/* : cp $FIXTURE_ROOT/\${5##*/} \$3"
+  stub curl "-q -fL -o * http://example.com/* : cp $FIXTURE_ROOT/\${5##*/} \$4"
 }
 
 # the platform is looked up again for each binary until one matches
@@ -26,10 +26,10 @@ MISSING_LDD='echo "ldd: command not found" >&2; exit 127'
 assert_installed_only() {
   assert_success
   assert_output - <<OUT
-Downloading $1.tar.gz...
--> http://example.com/packages/$1.tar.gz
-Installing $1...
-Installed $1 to ${TMP}/install
+==> Downloading $1.tar.gz...
+-> curl -q -fL -o $1.tar.gz http://example.com/packages/$1.tar.gz
+==> Installing $1...
+==> Installed $1 to ${TMP}/install
 OUT
 }
 

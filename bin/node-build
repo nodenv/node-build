@@ -1,27 +1,35 @@
 #!/usr/bin/env bash
 #
-# Usage: node-build [-kpv] <definition> <prefix>
-#        node-build --definitions
+# Usage: node-build [-ckpv] <definition> <prefix> [-- <configure-args...>]
+#        node-build {--list|--definitions}
 #        node-build --version
 #
-#   -c/--compile     Force compilation even if a matching binary exists
-#   -k/--keep        Do not remove source tree after installation
-#   -p/--patch       Apply a patch from stdin before building
-#   -v/--verbose     Verbose mode: print compilation status to stdout
-#   -4/--ipv4        Resolve names to IPv4 addresses only
-#   -6/--ipv6        Resolve names to IPv6 addresses only
-#   --definitions    List all local definitions
-#   -l/--list        List latest stable releases for each Node
-#   --version        Show version of node-build
+#   -l, --list      List latest stable releases for each Node
+#   --definitions   List all local definitions, including outdated ones
+#   --version       Show version of node-build
+#
+#   -c, --compile   Force compilation even if a matching binary exists
+#   -v, --verbose   Verbose mode: forward all build output to stdout/stderr
+#   -p, --patch     Apply a patch from stdin before building
+#   -k, --keep      Do not remove source tree after installation
+#   -4, --ipv4      Resolve names to IPv4 addresses only
+#   -6, --ipv6      Resolve names to IPv6 addresses only
 #
 
 NODE_BUILD_VERSION=5.5.0
 
 OLDIFS="$IFS"
 
+# Have shell functions inherit the ERR trap.
 set -E
-exec 3<&2 # preserve original stderr at fd 3
 
+# Some functions need to be able to write to the original process stderr
+# stream, since fd 2 would often have been redirected elsewhere. To enable
+# this, node-build initializes two additional file descriptors:
+#
+#  3: the original stderr
+#  4: the log file
+exec 3<&2
 
 lib() {
   parse_options() {
@@ -94,9 +102,83 @@ sanitize() {
 }
 
 colorize() {
-  if [ -t 1 ]; then printf "\e[%sm%s\e[m" "$1" "$2"
-  else echo -n "$2"
+  if [[ -n $CLICOLOR_FORCE || ( -z $NO_COLOR && -t 1 ) ]]; then
+    printf "\e[%sm%s\e[m" "$1" "$2"
+  else
+    printf "%s" "$2"
   fi
+}
+
+print_command() {
+  local arg
+  local tmpdir="${TMPDIR%/}"
+  for arg; do
+    arg="${arg//$tmpdir\//\$TMPDIR/}"
+    arg="${arg//$HOME\//\$HOME/}"
+    case "$arg" in
+    *\'* | *\$* )
+      printf ' "%s"' "$arg" ;;
+    *' '* )
+      printf " '%s'" "$arg" ;;
+    * )
+      printf ' %s' "$arg" ;;
+    esac
+  done
+  printf '\n'
+}
+
+# Log the full invocation of an external command.
+log_command() {
+  local msg
+  msg="->$(print_command "$@")"
+
+  colorize 36 "$msg"
+  echo
+  [ -n "$VERBOSE" ] || printf "%s\n" "$msg" >&4
+
+  local status=0
+  "$@" || status="$?"
+  if [ "$status" -ne 0 ]; then
+    echo "external command failed with status $status" >&4
+  fi
+  return "$status"
+}
+
+# Log the full invocation of an external command and capture its output.
+capture_command() {
+  local msg
+  msg="->$(print_command "$@")"
+
+  colorize 36 "$msg"
+  echo
+
+  # In verbose mode, connect the subcommand to original stdout & stderr.
+  local cmd_stdout=1
+  local cmd_stderr=3
+  if [ -z "$VERBOSE" ]; then
+    printf "%s\n" "$msg" >&4
+    # In normal mode, redirect all subcommand output to LOG_PATH.
+    cmd_stdout=4
+    cmd_stderr=4
+  fi
+
+  local status=0
+  # shellcheck disable=SC2261
+  "$@" 2>&$cmd_stderr >&$cmd_stdout || status="$?"
+  if [ "$status" -ne 0 ]; then
+    echo "external command failed with status $status" >&4
+  fi
+  return "$status"
+}
+
+log_info() {
+  colorize 1 "==> $*"
+  echo
+  [ -n "$VERBOSE" ] || echo "==> $*" >&4
+}
+
+log_notice() {
+  echo "node-build: $*"
 }
 
 os_information() {
@@ -142,8 +224,8 @@ osx_version() {
 
 build_failed() {
   { echo
-    colorize 1 "BUILD FAILED"
-    echo " ($(os_information) using $(version))"
+    colorize '31;1' "BUILD FAILED"
+    echo " ($(os_information) on $(uname -m) using $(version))"
     echo
 
     if [ -n "$BINARY_ATTEMPT" ]; then
@@ -151,13 +233,11 @@ build_failed() {
     fi
 
     if ! rmdir "${BUILD_PATH}" 2>/dev/null; then
-      echo "Inspect or clean up the working tree at ${BUILD_PATH}"
+      echo "You can inspect the build directory at ${BUILD_PATH}"
 
       if [ -n "$(head -1 "$LOG_PATH" 2>/dev/null)" ]; then
-        colorize 33 "Results logged to ${LOG_PATH}"
-        printf "\n\n"
-        echo "Last 10 log lines:"
-        tail -n 10 "$LOG_PATH"
+        colorize 33 "See the full build log at ${LOG_PATH}"
+        printf "\n"
       fi
     fi
   } >&3
@@ -280,49 +360,47 @@ install_package_using() {
   shift 3
 
   local fetch_args=( "$package_name" "${@:1:$package_type_nargs}" )
-  local make_args=( "$package_name" )
+  local -a build_steps
   local arg last_arg
 
   for arg in "${@:$(( package_type_nargs + 1 ))}"; do
     if [ "$last_arg" = "--if" ]; then
-      "$arg" || return 0
+      if [[ $arg == *:* ]]; then
+        # Support colon-separated sub-argument, e.g. `needs_openssl:1.1`
+        "${arg%:*}" "$package_name" "${arg#*:}" || return 0
+      else
+        "$arg" "$package_name" || return 0
+      fi
     elif [ "$arg" != "--if" ]; then
-      make_args["${#make_args[@]}"]="$arg"
+      build_steps["${#build_steps[@]}"]="$arg"
     fi
     last_arg="$arg"
   done
 
   if try_binary; then
     BINARY_ATTEMPT=true # skip binary on recursive pass
-    install_binary "$BINARY_URL" "${make_args[@]:1}"
+    install_binary "$BINARY_URL" "${build_steps[@]}"
     BINARY_ATTEMPT=
     SKIP_BINARY=true # skip binary for subsequent packages
     return 0
   fi
 
   # shellcheck disable=SC2164
-  pushd "$BUILD_PATH" >&4
+  pushd "$BUILD_PATH" >/dev/null
+  echo "cd $PWD" >&4
+  # fetch_tarball, fetch_git
   "fetch_${package_type}" "${fetch_args[@]}"
-  make_package "${make_args[@]}"
+
   # shellcheck disable=SC2164
-  popd >&4
-
-  { echo "Installed ${package_name} to ${PREFIX_PATH}"
-    echo
-  } >&2
-}
-
-make_package() {
-  local package_name="$1"
-  shift
-
-# shellcheck disable=SC2164
-  pushd "$package_name" >&4
+  cd "$package_name"
+  echo "cd $PWD" >&4
   before_install_package "$package_name"
-  build_package "$package_name" "$@"
+  build_package "$package_name" "${build_steps[@]}"
   after_install_package "$package_name"
+
   # shellcheck disable=SC2164
-  popd >&4
+  popd >/dev/null
+  log_info "Installed ${package_name} to ${PREFIX_PATH}"
 }
 
 compute_sha2() {
@@ -406,7 +484,7 @@ verify_checksum() {
       echo "unexpected checksum length: ${#expected_checksum} (${expected_checksum})"
       echo "expected 0 (no checksum), 32 (MD5), 40 (SHA-1), or 64 (SHA2-256)"
       echo
-    } >&4
+    } >&2
     return 1 ;;
   esac
 
@@ -423,7 +501,7 @@ verify_checksum() {
       echo "checksum mismatch: ${filename} (file is corrupt)"
       echo "expected $expected_checksum, got $computed_checksum"
       echo
-    } >&4
+    } >&2
     return 1
   fi
 }
@@ -433,9 +511,10 @@ http() {
   [ -n "$2" ] || return 1
   shift 1
 
-  NODE_BUILD_HTTP_CLIENT="${NODE_BUILD_HTTP_CLIENT:-$(detect_http_client 2>&3)}"
+  NODE_BUILD_HTTP_CLIENT="${NODE_BUILD_HTTP_CLIENT:-$(detect_http_client)}"
   [ -n "$NODE_BUILD_HTTP_CLIENT" ] || return 1
 
+  # http_get_curl, http_get_wget, etc.
   "http_${method}_${NODE_BUILD_HTTP_CLIENT}" "$@"
 }
 
@@ -453,37 +532,32 @@ detect_http_client() {
 
 http_head_aria2c() {
   # shellcheck disable=SC2086
-  aria2c --dry-run --no-conf=true ${ARIA2_OPTS} "$1" >&4 2>&1
+  aria2c --dry-run --no-conf=true $ARIA2_OPTS "$1" >/dev/null
 }
 
 http_get_aria2c() {
-  local out="${2:-$(mktemp "out.XXXXXX")}"
   # shellcheck disable=SC2086
-  if aria2c --allow-overwrite=true --no-conf=true -o "${out}" ${ARIA2_OPTS} "$1" >&4; then
-    [ -n "$2" ] || cat "${out}"
-  else
-    false
-  fi
+  log_command aria2c --allow-overwrite=true --no-conf=true --console-log-level=warn --stderr $ARIA2_OPTS -o "$2" "$1" 2>&3
 }
 
 http_head_curl() {
   # shellcheck disable=SC2086
-  curl -qsILf ${CURL_OPTS} "$1" >&4 2>&1
+  curl -qsILf $CURL_OPTS "$1" >/dev/null
 }
 
 http_get_curl() {
   # shellcheck disable=SC2086
-  curl -q -o "${2:--}" -sSLf ${CURL_OPTS} "$1"
+  log_command curl -q -fL $CURL_OPTS -o "$2" "$1" 2>&3
 }
 
 http_head_wget() {
   # shellcheck disable=SC2086
-  wget -q --spider ${WGET_OPTS} "$1" >&4 2>&1
+  wget -q --spider $WGET_OPTS "$1" >/dev/null
 }
 
 http_get_wget() {
   # shellcheck disable=SC2086
-  wget -nv ${WGET_OPTS} -O "${2:--}" "$1"
+  log_command wget -nv --show-progress $WGET_OPTS -O "$2" "$1" 2>&3
 }
 
 fetch_tarball() {
@@ -517,7 +591,7 @@ fetch_tarball() {
 
   if [ "$package_url" != "${package_url%bz2}" ]; then
     if ! type -p bzip2 >/dev/null; then
-      echo "warning: bzip2 not found; consider installing \`bzip2\` package" >&4
+      echo "warning: bzip2 not found; consider installing the \`bzip2\` package" >&2
     fi
     package_filename="${package_filename%.gz}.bz2"
     tar_args="${tar_args/z/j}"
@@ -531,26 +605,21 @@ fetch_tarball() {
   if ! reuse_existing_tarball "$package_filename" "$checksum"; then
     local tarball_filename
     tarball_filename="$(basename "$package_url")"
-    echo "Downloading ${tarball_filename}..." >&2
+    log_info "Downloading ${tarball_filename}..."
     # shellcheck disable=SC2015
     http head "$mirror_url" &&
     download_tarball "$mirror_url" "$package_filename" "$checksum" ||
     download_tarball "$package_url" "$package_filename" "$checksum"
   fi
 
-  { if $tar "$tar_args" "$package_filename"; then
-      if [ ! -d "$package_name" ]; then
-        extracted_dir="$(find_extracted_directory)"
-        mv "$extracted_dir" "$package_name"
-      fi
+  log_command "$tar" "$tar_args" "$package_filename" >/dev/null
 
-      if [ -z "$KEEP_BUILD_PATH" ]; then
-        rm -f "$package_filename"
-      else
-        true
-      fi
-    fi
-  } >&4 2>&1
+  if [ ! -d "$package_name" ]; then
+    extracted_dir="$(find_extracted_directory)"
+    mv "$extracted_dir" "$package_name"
+  fi
+
+  [ -n "$KEEP_BUILD_PATH" ] || rm -f "$package_filename"
 }
 
 find_extracted_directory() {
@@ -578,8 +647,8 @@ reuse_existing_tarball() {
   local cached_package_filename="${NODE_BUILD_CACHE_PATH}/$package_filename"
 
   [ -e "$cached_package_filename" ] || return 1
-  verify_checksum "$cached_package_filename" "$checksum" >&4 2>&1 || return 1
-  ln -s "$cached_package_filename" "$package_filename" >&4 2>&1 || return 1
+  verify_checksum "$cached_package_filename" "$checksum" || return 1
+  ln -s "$cached_package_filename" "$package_filename" || return 1
 }
 
 download_tarball() {
@@ -589,10 +658,8 @@ download_tarball() {
   local package_filename="$2"
   local checksum="$3"
 
-  echo "-> $package_url" >&2
-
-  if http get "$package_url" "$package_filename" >&4 2>&1; then
-    verify_checksum "$package_filename" "$checksum" >&4 2>&1 || return 1
+  if http get "$package_url" "$package_filename"; then
+    verify_checksum "$package_filename" "$checksum" || return 1
   else
     echo "error: failed to download $package_filename" >&2
     return 1
@@ -600,9 +667,8 @@ download_tarball() {
 
   if [ -n "$NODE_BUILD_CACHE_PATH" ]; then
     local cached_package_filename="${NODE_BUILD_CACHE_PATH}/$package_filename"
-    { mv "$package_filename" "$cached_package_filename"
-      ln -s "$cached_package_filename" "$package_filename"
-    } >&4 2>&1 || return 1
+    mv "$package_filename" "$cached_package_filename"
+    ln -s "$cached_package_filename" "$package_filename"
   fi
 }
 
@@ -611,7 +677,7 @@ fetch_git() {
   local git_url="$2"
   local git_ref="$3"
 
-  echo "Cloning ${git_url}..." >&2
+  log_info "Cloning ${git_url}..."
 
   if ! type git &>/dev/null; then
     echo "error: please install \`git\` and try again" >&2
@@ -622,18 +688,18 @@ fetch_git() {
     local cache_dir
     cache_dir="$NODE_BUILD_CACHE_PATH/$(sanitize "$git_url")"
     if [ -e "$cache_dir" ]; then
-      git -C "$cache_dir" fetch --force "$git_url" "+${git_ref}:${git_ref}" >&4 2>&1
+      log_command git -C "$cache_dir" fetch --force "$git_url" "+${git_ref}:${git_ref}" 2>&3
     else
-      git clone --bare --branch "$git_ref" "$git_url" "$cache_dir" >&4 2>&1
+      log_command git clone --bare --branch "$git_ref" "$git_url" "$cache_dir" 2>&3
     fi
     git_url="$cache_dir"
   fi
 
-  if [ -e "${package_name}" ]; then
-    git -C "$package_name" fetch --depth 1 origin "+${git_ref}" >&4 2>&1
-    git -C "$package_name" checkout -q -B "$git_ref" "origin/${git_ref}" >&4 2>&1
+  if [ -e "$package_name" ]; then
+    log_command git -C "$package_name" fetch --depth 1 origin "+${git_ref}" 2>&3
+    log_command git -C "$package_name" checkout -q -B "$git_ref" "origin/${git_ref}" 2>&3
   else
-    git clone --depth 1 --branch "$git_ref" "$git_url" "${package_name}" >&4 2>&1
+    log_command git clone --depth 1 --branch "$git_ref" "$git_url" "$package_name" 2>&3
   fi
 }
 
@@ -641,18 +707,17 @@ build_package() {
   local package_name="$1"
   shift
 
-  if [ "$#" -eq 0 ]; then
-    local commands="standard"
-  else
-    local commands="$*"
-  fi
+  # Use "build_package_standard" as the default build step.
+  [ $# -gt 0 ] || set -- standard
 
-  echo "Installing ${package_name}..." >&2
+  log_info "Installing ${package_name}..."
 
   [ -n "$HAS_PATCH" ] && apply_node_patch "$package_name"
 
-  for command in $commands; do
-    "build_package_${command}" "$package_name"
+  local step
+  for step; do
+    # e.g. build_package_standard, build_package_copy, etc.
+    "build_package_${step}" "$package_name"
   done
 }
 
@@ -676,7 +741,7 @@ build_package_warn_eol() {
     echo "WARNING: $package_name is past its end of life and is now unsupported."
     echo "It no longer receives bug fixes or security updates."
     echo
-  } >&3
+  } >&2
 }
 
 build_package_warn_lts_maintenance() {
@@ -686,7 +751,7 @@ build_package_warn_lts_maintenance() {
     echo "WARNING: $package_name is in LTS Maintenance mode and nearing its end of life."
     echo "It only receives *critical* security updates, *critical* bug fixes and documentation updates."
     echo
-  } >&3
+  } >&2
 }
 
 build_package_standard_build() {
@@ -715,14 +780,15 @@ build_package_standard_build() {
     if [ -z "$CC" ] && is_mac 1010; then
       export CC=clang
     fi
+    # ./configure --prefix=/path/to/node
     # shellcheck disable=SC2086,SC2153
-    ${!PACKAGE_CONFIGURE:-./configure} --prefix="${!PACKAGE_PREFIX_PATH:-$PREFIX_PATH}" \
-      "${!PACKAGE_CONFIGURE_OPTS_ARRAY}" $CONFIGURE_OPTS ${!PACKAGE_CONFIGURE_OPTS} || return 1
-  ) >&4 2>&1
+    capture_command ${!PACKAGE_CONFIGURE:-./configure} --prefix="${!PACKAGE_PREFIX_PATH:-$PREFIX_PATH}" \
+      "${!PACKAGE_CONFIGURE_OPTS_ARRAY}" $CONFIGURE_OPTS ${!PACKAGE_CONFIGURE_OPTS}
+  ) || return $?
 
+  # make -j <num_cpu_cores>
   # shellcheck disable=SC2086
-  { "$MAKE" "${!PACKAGE_MAKE_OPTS_ARRAY}" $MAKE_OPTS ${!PACKAGE_MAKE_OPTS}
-  } >&4 2>&1
+  capture_command "$MAKE" "${!PACKAGE_MAKE_OPTS_ARRAY}" $MAKE_OPTS ${!PACKAGE_MAKE_OPTS}
 }
 
 build_package_standard_install() {
@@ -733,9 +799,9 @@ build_package_standard_install() {
   local PACKAGE_MAKE_INSTALL_OPTS="${package_var_name}_MAKE_INSTALL_OPTS"
   local PACKAGE_MAKE_INSTALL_OPTS_ARRAY="${package_var_name}_MAKE_INSTALL_OPTS_ARRAY[@]"
 
+  # make install
   # shellcheck disable=SC2086
-  { "$MAKE" ${MAKE_INSTALL_TARGET:-install} "${!PACKAGE_MAKE_INSTALL_OPTS_ARRAY}" $MAKE_INSTALL_OPTS ${!PACKAGE_MAKE_INSTALL_OPTS}
-  } >&4 2>&1
+  capture_command "$MAKE" ${MAKE_INSTALL_TARGET:-install} "${!PACKAGE_MAKE_INSTALL_OPTS_ARRAY}" $MAKE_INSTALL_OPTS ${!PACKAGE_MAKE_INSTALL_OPTS}
 }
 
 build_package_standard() {
@@ -744,8 +810,7 @@ build_package_standard() {
 }
 
 build_package_autoconf() {
-  { autoreconf -i
-  } >&4 2>&1
+  capture_command autoreconf -i
 }
 
 build_package_copy() {
@@ -844,7 +909,7 @@ apply_node_patch() {
 
     local striplevel=0
     grep -q '^--- a/' "$patchfile" && striplevel=1
-    patch -p$striplevel --force -i "$patchfile"
+    log_command patch -p$striplevel --force -i "$patchfile"
   fi
 }
 
@@ -1094,23 +1159,27 @@ else
   BUILD_PATH="$NODE_BUILD_BUILD_PATH"
 fi
 
-exec 4<> "$LOG_PATH" # open the log file at fd 4
 if [ -n "$VERBOSE" ]; then
-  tail -f "$LOG_PATH" &
-  TAIL_PID=$!
-  trap 'kill $TAIL_PID' SIGINT SIGTERM EXIT
+  # open the original stdout at fd 4
+  exec 4<&1
 else
-  if [ -z "$NODE_BUILD_TESTING" ]; then
-    echo "To follow progress, use 'tail -f $LOG_PATH' or pass --verbose" >&2
-  fi
+  # open the log file at fd 4
+  exec 4<> "$LOG_PATH"
 fi
 
 unset NODEOPT
 unset NODELIB
 
+# If something goes wrong during building, print error information to stderr.
 trap build_failed ERR
+
+# This is where the magic happens: execute commands from the definition
+# file while in a temporary build directory. This will typically result in
+# `install_package` leading to `build_package_standard`.
 mkdir -p "$BUILD_PATH"
 # shellcheck disable=SC1090
 source "$DEFINITION_PATH"
+
+# By default, the temporary build path is wiped after successful build.
 [ -z "${KEEP_BUILD_PATH}" ] && rm -fr "$BUILD_PATH"
 trap - ERR
