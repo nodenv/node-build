@@ -207,6 +207,16 @@ is_freebsd() {
   [ "$(uname -s)" = "FreeBSD" ]
 }
 
+is_fedora() {
+  [ -r /etc/os-release ] || return 1
+  # shellcheck disable=SC1091
+  source /etc/os-release
+  # Treat Aurora, Bazzite, BlueFin, uCore, and other Fedora variants as "fedora".
+  if [[ "${ID_LIKE:-$ID}" != "fedora" || ( $# -gt 0 && "${VERSION_ID%%.*}" -lt "$1") ]]; then
+    return 1
+  fi
+}
+
 freebsd_package_prefix() {
   local package="$1"
   pkg info --prefix "$package" 2>/dev/null | cut -wf2
