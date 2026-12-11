@@ -96,11 +96,24 @@ OUT
 }
 
 @test "nonexistent version" {
+  display_here="${BATS_TEST_DIRNAME}"/..
+  if [[ -n $HOME && $display_here == "${HOME}/"* ]]; then
+    display_here="~${display_here#"${HOME}"}"
+  fi
+
+  stub_git_dir=
+  if [ ! -d "${BATS_TEST_DIRNAME}"/../.git ]; then
+    stub_git_dir="${BATS_TEST_DIRNAME}"/../.git
+    mkdir "$stub_git_dir"
+  fi
+
   stub_repeated brew false
   stub_node_build 'echo ERROR >&2 && exit 2' \
     "--definitions : echo 0.8.7 0.10.4 0.10.6 1.0.0 4.1.2 | tr ' ' $'\\n'"
 
   run nodenv-install 0.10
+  [ -z "$stub_git_dir" ] || rmdir "$stub_git_dir"
+
   assert_failure
   assert_output - <<OUT
 ERROR
@@ -113,7 +126,7 @@ See all available versions with \`nodenv install --list-all'.
 
 If the version you need is missing, try upgrading node-build:
 
-  git -C ${BATS_TEST_DIRNAME/$HOME\//~/}/.. pull
+  git -C $display_here pull
 OUT
 
   unstub brew
