@@ -222,20 +222,6 @@ freebsd_package_prefix() {
   pkg info --prefix "$package" 2>/dev/null | cut -wf2
 }
 
-# Print the prefix of a library found by pkg-config, but only if it
-# doesn't come from Homebrew's cellar.
-pkgconfig_prefix() {
-  local prefix brew_prefix
-  prefix="$(pkg-config --variable=prefix "$1" 2>/dev/null || true)"
-  [ -n "$prefix" ] || return 1
-  brew_prefix="$(brew --prefix 2>/dev/null || true)"
-  if [[ -n $brew_prefix && ( $prefix == "$brew_prefix"/Cellar/* || \
-       $prefix == "$(brew --repository 2>/dev/null || true)"/Cellar/* ) ]]; then
-    return 1
-  fi
-  printf '%s\n' "$prefix"
-}
-
 #  9.1  -> 901
 # 10.9  -> 1009
 # 10.10 -> 1010
@@ -925,6 +911,20 @@ require_gcc() {
 # Kept for backward compatibility
 require_llvm() {
   :
+}
+
+# Print the prefix of a library found by pkg-config, but only if it
+# doesn't come from Homebrew's cellar.
+pkgconfig_prefix() {
+  local prefix brew_prefix
+  prefix="$(pkg-config --variable=prefix "$1" 2>/dev/null || true)"
+  [ -n "$prefix" ] || return 1
+  brew_prefix="$(brew --prefix 2>/dev/null || true)"
+  if [[ -n $brew_prefix && ( $prefix == "$brew_prefix"/Cellar/* || \
+       $prefix == "$(brew --repository 2>/dev/null || true)"/Cellar/* ) ]]; then
+    return 1
+  fi
+  printf '%s\n' "$prefix"
 }
 
 # Normalizes "X.Y.Z" into a comparable numeric value. Does not support prereleases.
