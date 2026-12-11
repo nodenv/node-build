@@ -1,6 +1,6 @@
 '\" t
 .\"     Title: node-build
-.\"    Author: Mislav Marohnić
+.\"    Author: Jason Karns
 .\" Generator: Asciidoctor.js 4.3.0
 .\"      Date: 2026-12-11
 .\"    Manual: node-build Manual
@@ -31,22 +31,26 @@
 node-build \- Download, compile, and install a version of Node.
 .SH "SYNOPSIS"
 .sp
-ruby\-build [\-kpv] \fI<definition>\fP \fI<prefix>\fP [\-\- \fI<configure\-args.\|.\|.>\fP]
+node\-build [\-ckpv] \fI<definition>\fP \fI<prefix>\fP [\-\- \fI<configure\-args.\|.\|.>\fP]
 .br
-ruby\-build {\-\-list|\-\-definitions}
+node\-build {\-\-list|\-\-definitions}
 .br
-ruby\-build \-\-version
+node\-build \-\-version
 .SH "DESCRIPTION"
 .sp
-ruby\-build downloads, compiles, and installs a Ruby version named by the
+node\-build downloads, compiles, and installs a Node version named by the
 \fIdefinition\fP argument into the location specified by \fIprefix\fP. Optionally,
-extra Ruby configure arguments may be added after "\-\-".
+extra Node configure arguments may be added after "\-\-".
+.sp
+If the definition provides a precompiled binary for the current platform,
+node\-build installs that instead of compiling from source, unless the
+compile mode is activated.
 .sp
 The \fIdefinition\fP argument can be a path to a file on disk, in which case
-it is sourced into ruby\-build as a bash script.
+it is sourced into node\-build as a bash script.
 .sp
 By default, all compile output is redirected to a log file at:
-"$TMPDIR/ruby\-build.*.log". Activate the verbose mode to skip the log file
+"$TMPDIR/node\-build.*.log". Activate the verbose mode to skip the log file
 and print everything to standard streams.
 .SH "ENVIRONMENT VARIABLES"
 .sp
@@ -55,64 +59,69 @@ and print everything to standard streams.
 The location to write temporary files on disk
 .RE
 .sp
-\fBRUBY_BUILD_BUILD_PATH\fP (default: a timestamped subdirectory of \fITMPDIR\fP)
+\fBNODE_BUILD_BUILD_PATH\fP (default: a timestamped subdirectory of \fITMPDIR\fP)
 .RS 4
 The build location for downloading source files to and compiling
 .RE
 .sp
-\fBRUBY_BUILD_CACHE_PATH\fP (default: "~/.rbenv/cache" if invoked as rbenv plugin)
+\fBNODE_BUILD_CACHE_PATH\fP (default: "~/.nodenv/cache" if invoked as nodenv plugin)
 .RS 4
 Where to cache downloaded package files
 .RE
 .sp
-\fBRUBY_BUILD_HTTP_CLIENT\fP (default: first tool found in PATH)
+\fBNODE_BUILD_HTTP_CLIENT\fP (default: first tool found in PATH)
 .RS 4
 One of "aria2c", "curl", or "wget" to use for downloading
 .RE
 .sp
-\fBRUBY_BUILD_ARIA2_OPTS\fP
+\fBNODE_BUILD_ARIA2_OPTS\fP
 .RS 4
 Additional options to pass to aria2c for downloading
 .RE
 .sp
-\fBRUBY_BUILD_CURL_OPTS\fP
+\fBNODE_BUILD_CURL_OPTS\fP
 .RS 4
 Additional options to pass to curl for downloading
 .RE
 .sp
-\fBRUBY_BUILD_WGET_OPTS\fP
+\fBNODE_BUILD_WGET_OPTS\fP
 .RS 4
 Additional options to pass to wget for downloading
 .RE
 .sp
-\fBRUBY_BUILD_MIRROR_URL\fP (default: a sponsored Amazon CloudFront mirror)
+\fBNODE_BUILD_MIRROR_CMD\fP
+.RS 4
+A command to construct the package mirror URL
+.RE
+.sp
+\fBNODE_BUILD_MIRROR_URL\fP
 .RS 4
 Custom mirror URL root to download packages from
 .RE
 .sp
-\fBRUBY_BUILD_MIRROR_PACKAGE_URL\fP
+\fBNODE_BUILD_MIRROR_PACKAGE_URL\fP
 .RS 4
 Custom complete mirror URL
 .RE
 .sp
-\fBRUBY_BUILD_SKIP_MIRROR\fP
+\fBNODE_BUILD_SKIP_MIRROR\fP
 .RS 4
 Bypass the download mirror and fetch all package files from their original URLs
 .RE
 .sp
-\fBRUBY_BUILD_ROOT\fP (default: "share/ruby\-build" within ruby\-build install location)
+\fBNODE_BUILD_ROOT\fP (default: "share/node\-build" within node\-build install location)
 .RS 4
 Custom build definition directory
 .RE
 .sp
-\fBRUBY_BUILD_TARBALL_OVERRIDE\fP
+\fBNODE_BUILD_TARBALL_OVERRIDE\fP
 .RS 4
-Override the URL to fetch the ruby tarball from, optionally followed by "#<checksum>"
+Override the URL to fetch the node tarball from, optionally followed by "#<checksum>"
 .RE
 .sp
-\fBRUBY_BUILD_DEFINITIONS\fP
+\fBNODE_BUILD_DEFINITIONS\fP
 .RS 4
-Paths to search for build definitions in addition to \fIRUBY_BUILD_ROOT\fP
+Paths to search for build definitions in addition to \fINODE_BUILD_ROOT\fP
 .RE
 .sp
 \fBCC\fP
@@ -120,9 +129,9 @@ Paths to search for build definitions in addition to \fIRUBY_BUILD_ROOT\fP
 Path to the C compiler
 .RE
 .sp
-\fBRUBY_CFLAGS\fP
+\fBNODE_CFLAGS\fP
 .RS 4
-Additional \f(CRCFLAGS\fP options to use for Ruby compilation
+Additional \f(CRCFLAGS\fP options to use for Node compilation
 .RE
 .sp
 \fBCONFIGURE_OPTS\fP
@@ -145,19 +154,19 @@ Additional arguments for "make"
 Additional arguments for "make install"
 .RE
 .sp
-\fBRUBY_CONFIGURE_OPTS\fP
+\fBNODE_CONFIGURE_OPTS\fP
 .RS 4
-Additional "./configure" arguments that apply only to Ruby source
+Additional "./configure" arguments that apply only to Node source
 .RE
 .sp
-\fBRUBY_MAKE_OPTS\fP
+\fBNODE_MAKE_OPTS\fP
 .RS 4
-Additional make arguments that apply only to Ruby source
+Additional make arguments that apply only to Node source
 .RE
 .sp
-\fBRUBY_MAKE_INSTALL_OPTS\fP
+\fBNODE_MAKE_INSTALL_OPTS\fP
 .RS 4
-Additional "make install" arguments that apply only to Ruby source
+Additional "make install" arguments that apply only to Node source
 .RE
 .sp
 \fBNO_COLOR\fP (default: allow colors when connected to terminal)
@@ -179,7 +188,7 @@ Use ANSI colors in output even when not connected to a terminal
 .  sp -1
 .  IP \(bu 2.3
 .\}
-.URL "https://github.com/rbenv/ruby\-build#readme" "" ""
+.URL "https://github.com/nodenv/node\-build#readme" "" ""
 .RE
 .sp
 .RS 4
@@ -190,19 +199,8 @@ Use ANSI colors in output even when not connected to a terminal
 .  sp -1
 .  IP \(bu 2.3
 .\}
-.URL "https://github.com/rbenv/ruby\-build/wiki" "" ""
-.RE
-.sp
-.RS 4
-.ie n \{\
-\h'-04'\(bu\h'+03'\c
-.\}
-.el \{\
-.  sp -1
-.  IP \(bu 2.3
-.\}
-.URL "https://github.com/rbenv/ruby\-build/discussions" "" ""
+.URL "https://github.com/nodenv/node\-build/wiki" "" ""
 .RE
 .SH "AUTHOR"
 .sp
-Mislav Marohnić
+Jason Karns

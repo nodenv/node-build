@@ -1,5 +1,5 @@
 = node-build(1)
-Mislav Marohnić
+Jason Karns
 :doctype: manpage
 :man manual: node-build Manual
 :man source: node-build {version}
@@ -11,21 +11,25 @@ node-build - Download, compile, and install a version of Node.
 
 == Synopsis
 
-ruby-build [-kpv] _<definition>_ _<prefix>_ [-- _<configure-args...>_] +
-ruby-build {--list|--definitions} +
-ruby-build --version
+node-build [-ckpv] _<definition>_ _<prefix>_ [-- _<configure-args...>_] +
+node-build {--list|--definitions} +
+node-build --version
 
 == Description
 
-ruby-build downloads, compiles, and installs a Ruby version named by the
+node-build downloads, compiles, and installs a Node version named by the
 _definition_ argument into the location specified by _prefix_. Optionally,
-extra Ruby configure arguments may be added after "--".
+extra Node configure arguments may be added after "--".
+
+If the definition provides a precompiled binary for the current platform,
+node-build installs that instead of compiling from source, unless the
+compile mode is activated.
 
 The _definition_ argument can be a path to a file on disk, in which case
-it is sourced into ruby-build as a bash script.
+it is sourced into node-build as a bash script.
 
 By default, all compile output is redirected to a log file at:
-"$TMPDIR/ruby-build.*.log". Activate the verbose mode to skip the log file
+"$TMPDIR/node-build.*.log". Activate the verbose mode to skip the log file
 and print everything to standard streams.
 
 == Environment Variables
@@ -33,47 +37,50 @@ and print everything to standard streams.
 *TMPDIR*::
   The location to write temporary files on disk
 
-*RUBY_BUILD_BUILD_PATH* (default: a timestamped subdirectory of _TMPDIR_)::
+*NODE_BUILD_BUILD_PATH* (default: a timestamped subdirectory of _TMPDIR_)::
   The build location for downloading source files to and compiling
 
-*RUBY_BUILD_CACHE_PATH* (default: "~/.rbenv/cache" if invoked as rbenv plugin)::
+*NODE_BUILD_CACHE_PATH* (default: "~/.nodenv/cache" if invoked as nodenv plugin)::
   Where to cache downloaded package files
 
-*RUBY_BUILD_HTTP_CLIENT* (default: first tool found in PATH)::
+*NODE_BUILD_HTTP_CLIENT* (default: first tool found in PATH)::
   One of "aria2c", "curl", or "wget" to use for downloading
 
-*RUBY_BUILD_ARIA2_OPTS*::
+*NODE_BUILD_ARIA2_OPTS*::
   Additional options to pass to aria2c for downloading
 
-*RUBY_BUILD_CURL_OPTS*::
+*NODE_BUILD_CURL_OPTS*::
   Additional options to pass to curl for downloading
 
-*RUBY_BUILD_WGET_OPTS*::
+*NODE_BUILD_WGET_OPTS*::
   Additional options to pass to wget for downloading
 
-*RUBY_BUILD_MIRROR_URL* (default: a sponsored Amazon CloudFront mirror)::
+*NODE_BUILD_MIRROR_CMD*::
+  A command to construct the package mirror URL
+
+*NODE_BUILD_MIRROR_URL*::
   Custom mirror URL root to download packages from
 
-*RUBY_BUILD_MIRROR_PACKAGE_URL*::
+*NODE_BUILD_MIRROR_PACKAGE_URL*::
   Custom complete mirror URL
 
-*RUBY_BUILD_SKIP_MIRROR*::
+*NODE_BUILD_SKIP_MIRROR*::
   Bypass the download mirror and fetch all package files from their original URLs
 
-*RUBY_BUILD_ROOT* (default: "share/ruby-build" within ruby-build install location)::
+*NODE_BUILD_ROOT* (default: "share/node-build" within node-build install location)::
   Custom build definition directory
 
-*RUBY_BUILD_TARBALL_OVERRIDE*::
-  Override the URL to fetch the ruby tarball from, optionally followed by "#<checksum>"
+*NODE_BUILD_TARBALL_OVERRIDE*::
+  Override the URL to fetch the node tarball from, optionally followed by "#<checksum>"
 
-*RUBY_BUILD_DEFINITIONS*::
-  Paths to search for build definitions in addition to _RUBY_BUILD_ROOT_
+*NODE_BUILD_DEFINITIONS*::
+  Paths to search for build definitions in addition to _NODE_BUILD_ROOT_
 
 *CC*::
   Path to the C compiler
 
-*RUBY_CFLAGS*::
-  Additional `CFLAGS` options to use for Ruby compilation
+*NODE_CFLAGS*::
+  Additional `CFLAGS` options to use for Node compilation
 
 *CONFIGURE_OPTS*::
   Additional "./configure" arguments
@@ -87,14 +94,14 @@ and print everything to standard streams.
 *MAKE_INSTALL_OPTS*::
   Additional arguments for "make install"
 
-*RUBY_CONFIGURE_OPTS*::
-  Additional "./configure" arguments that apply only to Ruby source
+*NODE_CONFIGURE_OPTS*::
+  Additional "./configure" arguments that apply only to Node source
 
-*RUBY_MAKE_OPTS*::
-  Additional make arguments that apply only to Ruby source
+*NODE_MAKE_OPTS*::
+  Additional make arguments that apply only to Node source
 
-*RUBY_MAKE_INSTALL_OPTS*::
-  Additional "make install" arguments that apply only to Ruby source
+*NODE_MAKE_INSTALL_OPTS*::
+  Additional "make install" arguments that apply only to Node source
 
 *NO_COLOR* (default: allow colors when connected to terminal)::
   Disable ANSI colors in output
@@ -104,8 +111,6 @@ and print everything to standard streams.
 
 == Notes
 
-* https://github.com/rbenv/ruby-build#readme
+* https://github.com/nodenv/node-build#readme
 
-* https://github.com/rbenv/ruby-build/wiki
-
-* https://github.com/rbenv/ruby-build/discussions
+* https://github.com/nodenv/node-build/wiki
