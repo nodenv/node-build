@@ -423,7 +423,7 @@ DEF
 }
 
 @test "jxcore can specify spidermonkey engine" {
-  cached_tarball "jxcore-sm-1.0.0"
+  cached_tarball "jxcore-sm-1.0.0" configure
 
   stub_make_install
 
@@ -442,7 +442,7 @@ OUT
 }
 
 @test "jxcore can specify v8 3.28 engine" {
-  cached_tarball "jxcore-v8-1.0.0"
+  cached_tarball "jxcore-v8-1.0.0" configure
 
   stub_make_install
 
