@@ -78,6 +78,11 @@ for DEFINITION in "${DEFINITIONS[@]}"; do
       continue
     fi
 
+    if [ ! -t 0 ]; then
+      echo "nodenv: must use \`--force' in non-interactive mode" >&2
+      exit 1
+    fi
+
     read -rp "nodenv: remove $PREFIX? [yN] "
     case "$REPLY" in
     y* | Y* ) ;;
