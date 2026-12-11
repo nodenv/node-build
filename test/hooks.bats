@@ -3,8 +3,8 @@
 load test_helper
 
 setup() {
-  export NODENV_ROOT="${BATS_TMPDIR}/nodenv"
-  export HOOK_PATH="${BATS_TMPDIR}/i has hooks"
+  export NODENV_ROOT="${TMP}/nodenv"
+  export HOOK_PATH="${TMP}/i has hooks"
   mkdir -p "$HOOK_PATH"
 }
 
@@ -17,7 +17,7 @@ OUT
   stub nodenv-rehash "echo rehashed"
   stub nodenv-version-file "echo .node-version"
 
-  definition="${BATS_TMPDIR}/4.0.0"
+  definition="${TMP}/4.0.0"
   cat > "$definition" <<<"echo node-build"
   run nodenv-install "$definition"
 

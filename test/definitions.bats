@@ -6,7 +6,7 @@ load test_helper
 NUM_DEFINITIONS="$(ls "$BATS_TEST_DIRNAME"/../share/node-build | wc -l)"
 
 @test "list all local definitions" {
-  export NODE_BUILD_DEFINITIONS="${BATS_TMPDIR}/definitions"
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
   mkdir -p "$NODE_BUILD_DEFINITIONS"
   touch "${NODE_BUILD_DEFINITIONS}/23.0.0-alpha.1"
   touch "${NODE_BUILD_DEFINITIONS}/24.0.0-rc.1"
@@ -24,7 +24,7 @@ NUM_DEFINITIONS="$(ls "$BATS_TEST_DIRNAME"/../share/node-build | wc -l)"
 }
 
 @test "custom NODE_BUILD_ROOT: nonexistent" {
-  export NODE_BUILD_ROOT="$BATS_TMPDIR"
+  export NODE_BUILD_ROOT="$TMP"
   refute [ -e "${NODE_BUILD_ROOT}/share/node-build" ]
   run node-build --definitions
   assert_success
@@ -32,7 +32,7 @@ NUM_DEFINITIONS="$(ls "$BATS_TEST_DIRNAME"/../share/node-build | wc -l)"
 }
 
 @test "custom NODE_BUILD_ROOT: single definition" {
-  export NODE_BUILD_ROOT="$BATS_TMPDIR"
+  export NODE_BUILD_ROOT="$TMP"
   mkdir -p "${NODE_BUILD_ROOT}/share/node-build"
   touch "${NODE_BUILD_ROOT}/share/node-build/4.2.1-test"
   run node-build --definitions
@@ -41,7 +41,7 @@ NUM_DEFINITIONS="$(ls "$BATS_TEST_DIRNAME"/../share/node-build | wc -l)"
 }
 
 @test "one path via NODE_BUILD_DEFINITIONS" {
-  export NODE_BUILD_DEFINITIONS="${BATS_TMPDIR}/definitions"
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
   mkdir -p "$NODE_BUILD_DEFINITIONS"
   touch "${NODE_BUILD_DEFINITIONS}/4.2.1-test"
   run node-build --definitions
@@ -51,11 +51,11 @@ NUM_DEFINITIONS="$(ls "$BATS_TEST_DIRNAME"/../share/node-build | wc -l)"
 }
 
 @test "multiple paths via NODE_BUILD_DEFINITIONS" {
-  export NODE_BUILD_DEFINITIONS="${BATS_TMPDIR}/definitions:${BATS_TMPDIR}/other"
-  mkdir -p "${BATS_TMPDIR}/definitions"
-  touch "${BATS_TMPDIR}/definitions/4.2.1-test"
-  mkdir -p "${BATS_TMPDIR}/other"
-  touch "${BATS_TMPDIR}/other/4.0.0-test"
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions:${TMP}/other"
+  mkdir -p "${TMP}/definitions"
+  touch "${TMP}/definitions/4.2.1-test"
+  mkdir -p "${TMP}/other"
+  touch "${TMP}/other/4.0.0-test"
   run node-build --definitions
   assert_success
   assert_output --partial "4.2.1-test"
@@ -64,24 +64,24 @@ NUM_DEFINITIONS="$(ls "$BATS_TEST_DIRNAME"/../share/node-build | wc -l)"
 }
 
 @test "installing definition from NODE_BUILD_DEFINITIONS by priority" {
-  export NODE_BUILD_DEFINITIONS="${BATS_TMPDIR}/definitions:${BATS_TMPDIR}/other"
-  mkdir -p "${BATS_TMPDIR}/definitions"
-  echo true > "${BATS_TMPDIR}/definitions/4.2.1-test"
-  mkdir -p "${BATS_TMPDIR}/other"
-  echo false > "${BATS_TMPDIR}/other/4.2.1-test"
-  run bin/node-build "4.2.1-test" "${BATS_TMPDIR}/install"
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions:${TMP}/other"
+  mkdir -p "${TMP}/definitions"
+  echo true > "${TMP}/definitions/4.2.1-test"
+  mkdir -p "${TMP}/other"
+  echo false > "${TMP}/other/4.2.1-test"
+  run bin/node-build "4.2.1-test" "${TMP}/install"
   assert_success
   refute_output
 }
 
 @test "installing nonexistent definition" {
-  run node-build "nonexistent" "${BATS_TMPDIR}/install"
+  run node-build "nonexistent" "${TMP}/install"
   assert [ "$status" -eq 2 ]
   assert_output "node-build: definition not found: nonexistent"
 }
 
 @test "sorting Node versions" {
-  export NODE_BUILD_ROOT="$BATS_TMPDIR"
+  export NODE_BUILD_ROOT="$TMP"
   mkdir -p "${NODE_BUILD_ROOT}/share/node-build"
   expected="0.8.9
 0.10.40
@@ -102,7 +102,7 @@ iojs-3.3.1"
 }
 
 @test "filtering previous Node versions" {
-  export NODE_BUILD_ROOT="$BATS_TMPDIR"
+  export NODE_BUILD_ROOT="$TMP"
   mkdir -p "${NODE_BUILD_ROOT}/share/node-build"
 
   eol_versions="17.0.0
@@ -179,7 +179,7 @@ graal+ce_java8-20.0.0"
 }
 
 @test "removing duplicate Node versions" {
-  export NODE_BUILD_ROOT="$BATS_TMPDIR"
+  export NODE_BUILD_ROOT="$TMP"
   export NODE_BUILD_DEFINITIONS="${NODE_BUILD_ROOT}/share/node-build"
   mkdir -p "$NODE_BUILD_DEFINITIONS"
   touch "${NODE_BUILD_DEFINITIONS}/0.10.3"

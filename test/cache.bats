@@ -2,7 +2,7 @@
 
 load test_helper
 export NODE_BUILD_SKIP_MIRROR=1
-export NODE_BUILD_CACHE_PATH="$BATS_TMPDIR/cache"
+export NODE_BUILD_CACHE_PATH="$TMP/cache"
 
 @test "packages are saved to download cache" {
   stub curl "-q -o * -*S* http://example.com/* : cp $FIXTURE_ROOT/\${5##*/} \$3"
@@ -73,7 +73,7 @@ export NODE_BUILD_CACHE_PATH="$BATS_TMPDIR/cache"
 
 @test "nonexistent cache directory is ignored" {
   stub curl "-q -o * -*S* http://example.com/* : cp $FIXTURE_ROOT/\${5##*/} \$3"
-  export NODE_BUILD_CACHE_PATH="${BATS_TMPDIR}/nonexistent"
+  export NODE_BUILD_CACHE_PATH="${TMP}/nonexistent"
 
   install_fixture definitions/without-checksum
 

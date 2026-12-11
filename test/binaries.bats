@@ -21,7 +21,7 @@ DEF
 Downloading binary-1.0.0.tar.gz...
 -> http://example.com/packages/binary-1.0.0.tar.gz
 Installing binary-1.0.0...
-Installed binary-1.0.0 to ${BATS_TMPDIR}/install
+Installed binary-1.0.0 to ${TMP}/install
 OUT
   refute_line 'Installing package-1.0.0...'
 }
@@ -38,7 +38,7 @@ DEF
 Downloading binary-1.0.0.tar.gz...
 -> http://example.com/packages/binary-1.0.0.tar.gz
 Installing binary-1.0.0...
-Installed binary-1.0.0 to ${BATS_TMPDIR}/install
+Installed binary-1.0.0 to ${TMP}/install
 OUT
   refute_line 'Installing package-1.0.0...'
 }
@@ -55,7 +55,7 @@ DEF
 Downloading binary-1.0.0.tar.gz...
 -> http://example.com/packages/binary-1.0.0.tar.gz
 Installing binary-1.0.0...
-Installed binary-1.0.0 to ${BATS_TMPDIR}/install
+Installed binary-1.0.0 to ${TMP}/install
 OUT
   refute_line 'Installing package-1.0.0...'
 }
@@ -72,7 +72,7 @@ DEF
 Downloading package-1.0.0.tar.gz...
 -> http://example.com/packages/package-1.0.0.tar.gz
 Installing package-1.0.0...
-Installed package-1.0.0 to ${BATS_TMPDIR}/install
+Installed package-1.0.0 to ${TMP}/install
 OUT
   refute_line 'Installing binary-1.0.0...'
 }

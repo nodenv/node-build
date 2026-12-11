@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 
 load test_helper
-export NODE_BUILD_CACHE_PATH="$BATS_TMPDIR/cache"
+export NODE_BUILD_CACHE_PATH="$TMP/cache"
 export MAKE=make
 export MAKE_OPTS="-j 2"
 export CC=cc
@@ -99,7 +99,7 @@ assert_build_log() {
   stub_make_install
   stub patch ' : echo patch "$@" | sed -E "s/\.[[:alnum:]]+$/.XXX/" >> build.log'
 
-  TMPDIR="$BATS_TMPDIR" install_fixture --patch definitions/vanilla-node <<PATCH
+  TMPDIR="$TMP" install_fixture --patch definitions/vanilla-node <<PATCH
 diff -pU3 align.c align.c
 --- align.c 2017-09-14 21:09:29.000000000 +0900
 +++ align.c 2017-09-15 05:56:46.000000000 +0900
@@ -110,7 +110,7 @@ PATCH
   unstub patch
 
   assert_build_log <<OUT
-patch -p0 --force -i $BATS_TMPDIR/node-patch.XXX
+patch -p0 --force -i $TMP/node-patch.XXX
 node-v4.0.0: [--prefix=$INSTALL_ROOT]
 make -j 2
 make install
@@ -123,7 +123,7 @@ OUT
   stub_make_install
   stub patch ' : echo patch "$@" | sed -E "s/\.[[:alnum:]]+$/.XXX/" >> build.log'
 
-  TMPDIR="$BATS_TMPDIR" install_fixture --patch definitions/vanilla-node <<PATCH
+  TMPDIR="$TMP" install_fixture --patch definitions/vanilla-node <<PATCH
 diff -pU3 a/configure b/configure
 --- a/configure 2017-09-14 21:09:29.000000000 +0900
 +++ b/configure 2017-09-15 05:56:46.000000000 +0900
@@ -134,7 +134,7 @@ PATCH
   unstub patch
 
   assert_build_log <<OUT
-patch -p1 --force -i $BATS_TMPDIR/node-patch.XXX
+patch -p1 --force -i $TMP/node-patch.XXX
 node-v4.0.0: [--prefix=$INSTALL_ROOT]
 make -j 2
 make install
@@ -147,7 +147,7 @@ OUT
   stub_make_install
   stub patch ' : echo patch "$@" | sed -E "s/\.[[:alnum:]]+$/.XXX/" >> build.log'
 
-  TMPDIR="$BATS_TMPDIR" install_fixture --patch definitions/vanilla-node <<PATCH
+  TMPDIR="$TMP" install_fixture --patch definitions/vanilla-node <<PATCH
 diff --git a/test/build.bats b/test/build.bats
 index 4760c31..66a237a 100755
 --- a/test/build.bats
@@ -159,7 +159,7 @@ PATCH
   unstub patch
 
   assert_build_log <<OUT
-patch -p1 --force -i $BATS_TMPDIR/node-patch.XXX
+patch -p1 --force -i $TMP/node-patch.XXX
 node-v4.0.0: [--prefix=$INSTALL_ROOT]
 make -j 2
 make install
@@ -171,12 +171,12 @@ OUT
 
   stub_make_install
 
-  cat > "$BATS_TMPDIR/build-definition" <<DEF
+  cat > "$TMP/build-definition" <<DEF
 install_package "node-v4.0.0" "http://nodejs.org/dist/v4.0.0/node-v4.0.0.tar.gz"
 DEF
 
   # TODO: use configure flags meaningful to node
-  NODE_CONFIGURE_OPTS='--with-readline-dir=/custom' run node-build "$BATS_TMPDIR/build-definition" "$INSTALL_ROOT" -- cppflags="-DYJIT_FORCE_ENABLE -DNODE_PATCHLEVEL_NAME=test" --with-openssl-dir=/path/to/openssl
+  NODE_CONFIGURE_OPTS='--with-readline-dir=/custom' run node-build "$TMP/build-definition" "$INSTALL_ROOT" -- cppflags="-DYJIT_FORCE_ENABLE -DNODE_PATCHLEVEL_NAME=test" --with-openssl-dir=/path/to/openssl
   assert_success
 
   unstub make
@@ -285,7 +285,7 @@ OUT
 @test "custom relative install destination" {
   export NODE_BUILD_CACHE_PATH="$FIXTURE_ROOT"
 
-  cd "$BATS_TMPDIR"
+  cd "$TMP"
   install_fixture definitions/without-checksum ./here
   assert_success
   assert [ -x ./here/bin/package ]
@@ -307,7 +307,7 @@ OUT
 @test "can use NODE_CONFIGURE to apply a patch" {
   cached_tarball "node-v4.0.0" configure
 
-  executable "${BATS_TMPDIR}/custom-configure" <<CONF
+  executable "${TMP}/custom-configure" <<CONF
 #!$BASH
 apply -p1 -i /my/patch.diff
 exec ./configure "\$@"
@@ -317,7 +317,7 @@ CONF
   stub apply 'echo apply "$@" >> build.log'
   stub_make_install
 
-  export NODE_CONFIGURE="${BATS_TMPDIR}/custom-configure"
+  export NODE_CONFIGURE="${TMP}/custom-configure"
   run_inline_definition <<DEF
 install_package "node-v4.0.0" "http://nodejs.org/dist/v4.0.0/node-v4.0.0.tar.gz"
 DEF
@@ -350,23 +350,23 @@ OUT
 }
 
 @test "non-writable TMPDIR aborts build" {
-  export TMPDIR="${BATS_TMPDIR}/build"
+  export TMPDIR="${TMP}/build"
   mkdir -p "$TMPDIR"
   chmod -w "$TMPDIR"
 
-  touch "${BATS_TMPDIR}/build-definition"
-  run node-build "${BATS_TMPDIR}/build-definition" "$INSTALL_ROOT"
+  touch "${TMP}/build-definition"
+  run node-build "${TMP}/build-definition" "$INSTALL_ROOT"
   assert_failure
   assert_output "node-build: TMPDIR=$TMPDIR is set to a non-accessible location"
 }
 
 @test "non-executable TMPDIR aborts build" {
-  export TMPDIR="${BATS_TMPDIR}/build"
+  export TMPDIR="${TMP}/build"
   mkdir -p "$TMPDIR"
   chmod -x "$TMPDIR"
 
-  touch "${BATS_TMPDIR}/build-definition"
-  run node-build "${BATS_TMPDIR}/build-definition" "$INSTALL_ROOT"
+  touch "${TMP}/build-definition"
+  run node-build "${TMP}/build-definition" "$INSTALL_ROOT"
   assert_failure
   assert_output "node-build: TMPDIR=$TMPDIR is set to a non-accessible location"
 }

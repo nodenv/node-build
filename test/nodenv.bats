@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 
 load test_helper
-export NODENV_ROOT="${BATS_TMPDIR}/nodenv"
+export NODENV_ROOT="${TMP}/nodenv"
 
 setup() {
   stub nodenv-hooks 'install : true'
