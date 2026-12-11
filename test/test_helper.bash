@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 
 BATS_TMPDIR="$BATS_TEST_DIRNAME/tmp"
+export TMP="$BATS_TMPDIR"/node-build-test
 export NODE_BUILD_CURL_OPTS=
 export NODE_BUILD_HTTP_CLIENT="curl"
 export NODE_BUILD_TESTING=true
@@ -8,17 +9,18 @@ export NODE_BUILD_TESTING=true
 load ../node_modules/bats-support/load
 load ../node_modules/bats-assert/load
 load ../node_modules/bats-mock/stub
+export BATS_MOCK_TMPDIR="$TMP"
+export BATS_MOCK_BINDIR="$TMP/bin"
 
 if [ "$FIXTURE_ROOT" != "$BATS_TEST_DIRNAME/fixtures" ]; then
   export FIXTURE_ROOT="$BATS_TEST_DIRNAME/fixtures"
-  export INSTALL_ROOT="$BATS_TMPDIR/install"
+  export INSTALL_ROOT="$TMP/install"
   PATH="/usr/bin:/bin:/usr/sbin:/sbin"
   if [ "FreeBSD" = "$(uname -s)" ]; then
     PATH="/usr/local/bin:$PATH"
   fi
   PATH="$BATS_TEST_DIRNAME/../bin:$PATH"
-  PATH="$BATS_MOCK_BINDIR:$PATH"
-  PATH="$BATS_TMPDIR/bin:$PATH"
+  PATH="$TMP/bin:$PATH"
   export PATH
 fi
 
@@ -40,7 +42,7 @@ remove_commands_from_path() {
 }
 
 teardown() {
-  rm -fr "${BATS_TMPDIR:?}"/*
+  rm -fr "${TMP:?}"
 }
 
 stub_repeated() {
@@ -69,7 +71,7 @@ inspect_args() {
 export -f inspect_args
 
 run_inline_definition() {
-  local definition="${BATS_TMPDIR}/build-definition"
+  local definition="${TMP}/build-definition"
   cat > "$definition"
   run node-build "$definition" "${1:-$INSTALL_ROOT}"
 }

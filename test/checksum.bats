@@ -133,7 +133,7 @@ export NODE_BUILD_CACHE_PATH=
   stub curl false
   stub wget false
   export -n NODE_BUILD_CACHE_PATH
-  export NODE_BUILD_BUILD_PATH="${BATS_TMPDIR}/build"
+  export NODE_BUILD_BUILD_PATH="${TMP}/build"
   mkdir -p "$NODE_BUILD_BUILD_PATH"
   ln -s "${FIXTURE_ROOT}/package-1.0.0.tar.gz" "$NODE_BUILD_BUILD_PATH"
 
@@ -153,7 +153,7 @@ DEF
     "echo ba988b1bb4250dee0b9dd3d4d722f9c64b2bacfc805d1b6eba7426bda72dd3c5"
   stub curl "-q -o * -*S* http://example.com/* : cp $FIXTURE_ROOT/\${5##*/} \$3"
   export -n NODE_BUILD_CACHE_PATH
-  export NODE_BUILD_BUILD_PATH="${BATS_TMPDIR}/build"
+  export NODE_BUILD_BUILD_PATH="${TMP}/build"
   mkdir -p "$NODE_BUILD_BUILD_PATH"
   touch "${NODE_BUILD_BUILD_PATH}/package-1.0.0.tar.gz"
 

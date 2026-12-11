@@ -29,7 +29,7 @@ assert_installed_only() {
 Downloading $1.tar.gz...
 -> http://example.com/packages/$1.tar.gz
 Installing $1...
-Installed $1 to ${BATS_TMPDIR}/install
+Installed $1 to ${TMP}/install
 OUT
 }
 

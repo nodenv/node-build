@@ -1,8 +1,7 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2030,SC2031
 
 load test_helper
-export NODE_BUILD_CACHE_PATH="$BATS_TMPDIR/cache"
+export NODE_BUILD_CACHE_PATH="$TMP/cache"
 export MAKE=make
 export MAKE_OPTS="-j 2"
 export CC=cc
@@ -22,38 +21,69 @@ executable() {
 }
 
 cached_tarball() {
-  mkdir -p "$NODE_BUILD_CACHE_PATH"
-  # shellcheck disable=SC2164 # bats fails if pushd/popd does
-  pushd "$NODE_BUILD_CACHE_PATH" >/dev/null
-  tarball "$@"
-  # shellcheck disable=SC2164 # bats fails if pushd/popd does
-  popd >/dev/null
+  local save_to_fixtures
+  case "$*" in
+  "node-v4.0.0 configure" )
+    save_to_fixtures=1
+    ;;
+  esac
+
+  local tarball="${1}.tar.gz"
+  local fixture_tarball="${FIXTURE_ROOT}/${tarball}"
+  local cached_tarball="${NODE_BUILD_CACHE_PATH}/${tarball}"
+  shift 1
+  
+  if [ -n "$save_to_fixtures" ] && [ -e "$fixture_tarball" ]; then
+    mkdir -p "$(dirname "$cached_tarball")"
+    cp "$fixture_tarball" "$cached_tarball"
+    return 0
+  fi
+
+  generate_tarball "$cached_tarball" "$@"
+  [ -z "$save_to_fixtures" ] || cp "$cached_tarball" "$fixture_tarball"
 }
 
-tarball() {
-  local name="$1"
-  local path="$PWD/$name"
-  local configure="$path/configure"
+generate_tarball() {
+  local tarfile="$1"
   shift 1
+  local name path
+  name="$(basename "${tarfile%.tar.gz}")"
+  path="$(mktemp -d "$TMP/tarball.XXXXX")/${name}"
 
-  executable "$configure" <<OUT
+  local file target
+  for file; do
+    case "$file" in
+    config | configure )
+      mkdir -p "$(dirname "${path}/${file}")"
+      cat > "${path}/${file}" <<OUT
 #!$BASH
 IFS=,
 echo "$name: [\$*]" \${NODEOPT:+NODEOPT=\$NODEOPT} >> build.log
 OUT
-
-  for file; do
-    mkdir -p "$(dirname "${path}/${file}")"
-    touch "${path}/${file}"
+      chmod +x "${path}/${file}"
+      ;;
+    *:* )
+      target="${file#*:}"
+      file="${file%:*}"
+      mkdir -p "$(dirname "${path}/${file}")"
+      cp "$target" "${path}/${file}"
+      ;;
+    * )
+      mkdir -p "$(dirname "${path}/${file}")"
+      touch "${path}/${file}"
+      ;;
+    esac
   done
 
-  tar czf "${path}.tar.gz" -C "${path%/*}" "$name"
+  mkdir -p "$(dirname "$tarfile")"
+  tar czf "$tarfile" -C "${path%/*}" "$name"
+  rm -rf "$path"
 }
 
 stub_make_install() {
   stub "$MAKE" \
     " : echo \"$MAKE \$(inspect_args \"\$@\")\" >> build.log" \
-    "install : echo \"$MAKE \$(inspect_args \"\$@\")\" >> build.log && cat build.log >> '$INSTALL_ROOT/build.log'"
+    "install* : echo \"$MAKE \$(inspect_args \"\$@\")\" >> build.log && cat build.log >> '$INSTALL_ROOT/build.log'"
 }
 
 assert_build_log() {
@@ -62,12 +92,14 @@ assert_build_log() {
 }
 
 @test "apply node patch before building" {
-  cached_tarball "node-v4.0.0"
+  cached_tarball "node-v4.0.0" configure
 
+  stub_repeated uname '-s : echo Linux'
+  stub_repeated brew false
   stub_make_install
   stub patch ' : echo patch "$@" | sed -E "s/\.[[:alnum:]]+$/.XXX/" >> build.log'
 
-  TMPDIR="$BATS_TMPDIR" install_fixture --patch definitions/vanilla-node <<PATCH
+  TMPDIR="$TMP" install_fixture --patch definitions/vanilla-node <<PATCH
 diff -pU3 align.c align.c
 --- align.c 2017-09-14 21:09:29.000000000 +0900
 +++ align.c 2017-09-15 05:56:46.000000000 +0900
@@ -78,7 +110,7 @@ PATCH
   unstub patch
 
   assert_build_log <<OUT
-patch -p0 --force -i $BATS_TMPDIR/node-patch.XXX
+patch -p0 --force -i $TMP/node-patch.XXX
 node-v4.0.0: [--prefix=$INSTALL_ROOT]
 make -j 2
 make install
@@ -86,12 +118,12 @@ OUT
 }
 
 @test "striplevel node patch before building" {
-  cached_tarball "node-v4.0.0"
+  cached_tarball "node-v4.0.0" configure
 
   stub_make_install
   stub patch ' : echo patch "$@" | sed -E "s/\.[[:alnum:]]+$/.XXX/" >> build.log'
 
-  TMPDIR="$BATS_TMPDIR" install_fixture --patch definitions/vanilla-node <<PATCH
+  TMPDIR="$TMP" install_fixture --patch definitions/vanilla-node <<PATCH
 diff -pU3 a/configure b/configure
 --- a/configure 2017-09-14 21:09:29.000000000 +0900
 +++ b/configure 2017-09-15 05:56:46.000000000 +0900
@@ -102,7 +134,7 @@ PATCH
   unstub patch
 
   assert_build_log <<OUT
-patch -p1 --force -i $BATS_TMPDIR/node-patch.XXX
+patch -p1 --force -i $TMP/node-patch.XXX
 node-v4.0.0: [--prefix=$INSTALL_ROOT]
 make -j 2
 make install
@@ -110,12 +142,12 @@ OUT
 }
 
 @test "apply node patch from git diff before building" {
-  cached_tarball "node-v4.0.0"
+  cached_tarball "node-v4.0.0" configure
 
   stub_make_install
   stub patch ' : echo patch "$@" | sed -E "s/\.[[:alnum:]]+$/.XXX/" >> build.log'
 
-  TMPDIR="$BATS_TMPDIR" install_fixture --patch definitions/vanilla-node <<PATCH
+  TMPDIR="$TMP" install_fixture --patch definitions/vanilla-node <<PATCH
 diff --git a/test/build.bats b/test/build.bats
 index 4760c31..66a237a 100755
 --- a/test/build.bats
@@ -127,7 +159,7 @@ PATCH
   unstub patch
 
   assert_build_log <<OUT
-patch -p1 --force -i $BATS_TMPDIR/node-patch.XXX
+patch -p1 --force -i $TMP/node-patch.XXX
 node-v4.0.0: [--prefix=$INSTALL_ROOT]
 make -j 2
 make install
@@ -135,29 +167,29 @@ OUT
 }
 
 @test "forward extra command-line arguments as configure flags" {
-  cached_tarball "node-v4.0.0"
+  cached_tarball "node-v4.0.0" configure
 
   stub_make_install
 
-  cat > "$BATS_TMPDIR/build-definition" <<DEF
+  cat > "$TMP/build-definition" <<DEF
 install_package "node-v4.0.0" "http://nodejs.org/dist/v4.0.0/node-v4.0.0.tar.gz"
 DEF
 
   # TODO: use configure flags meaningful to node
-  NODE_CONFIGURE_OPTS='--with-readline-dir=/custom' run node-build "$BATS_TMPDIR/build-definition" "$INSTALL_ROOT" -- cppflags="-DYJIT_FORCE_ENABLE -DRUBY_PATCHLEVEL_NAME=test" --with-openssl-dir=/path/to/openssl
+  NODE_CONFIGURE_OPTS='--with-readline-dir=/custom' run node-build "$TMP/build-definition" "$INSTALL_ROOT" -- cppflags="-DYJIT_FORCE_ENABLE -DNODE_PATCHLEVEL_NAME=test" --with-openssl-dir=/path/to/openssl
   assert_success
 
   unstub make
 
   assert_build_log <<OUT
-node-v4.0.0: [--prefix=$INSTALL_ROOT,cppflags=-DYJIT_FORCE_ENABLE -DRUBY_PATCHLEVEL_NAME=test,--with-openssl-dir=/path/to/openssl,--with-readline-dir=/custom]
+node-v4.0.0: [--prefix=$INSTALL_ROOT,cppflags=-DYJIT_FORCE_ENABLE -DNODE_PATCHLEVEL_NAME=test,--with-openssl-dir=/path/to/openssl,--with-readline-dir=/custom]
 make -j 2
 make install
 OUT
 }
 
 @test "number of CPU cores defaults to 2" {
-  cached_tarball "node-v4.0.0"
+  cached_tarball "node-v4.0.0" configure
 
   stub_repeated uname '-s : echo Darwin'
   stub sysctl false
@@ -180,7 +212,7 @@ OUT
 }
 
 @test "number of CPU cores is detected on Mac" {
-  cached_tarball "node-v4.0.0"
+  cached_tarball "node-v4.0.0" configure
 
   stub_repeated uname '-s : echo Darwin'
   stub sysctl '-n hw.ncpu : echo 4'
@@ -204,7 +236,7 @@ OUT
 }
 
 @test "number of CPU cores is detected on FreeBSD" {
-  cached_tarball "node-v4.0.0"
+  cached_tarball "node-v4.0.0" configure
 
   stub_repeated uname '-s : echo FreeBSD'
   stub sysctl '-n hw.ncpu : echo 1'
@@ -229,7 +261,7 @@ OUT
 }
 
 @test "using MAKE_INSTALL_OPTS" {
-  cached_tarball "node-v4.0.0"
+  cached_tarball "node-v4.0.0" configure
 
   stub_repeated uname '-s : echo Linux'
   stub_make_install
@@ -246,26 +278,26 @@ DEF
   assert_build_log <<OUT
 node-v4.0.0: --prefix=$INSTALL_ROOT
 make -j 2
-make install --globalmake RUBYMAKE=true with spaces
+make install --globalmake NODEMAKE=true with spaces
 OUT
 }
 
 @test "custom relative install destination" {
   export NODE_BUILD_CACHE_PATH="$FIXTURE_ROOT"
 
-  cd "$BATS_TMPDIR"
+  cd "$TMP"
   install_fixture definitions/without-checksum ./here
   assert_success
   assert [ -x ./here/bin/package ]
 }
 
 @test "make on FreeBSD defaults to gmake" {
-  cached_tarball "node-v4.0.0"
+  cached_tarball "node-v4.0.0" configure
 
   stub_repeated uname "-s : echo FreeBSD"
   MAKE=gmake stub_make_install
 
-  MAKE='' install_fixture definitions/vanilla-node
+  MAKE= install_fixture definitions/vanilla-node
   assert_success
 
   unstub gmake
@@ -273,9 +305,9 @@ OUT
 }
 
 @test "can use NODE_CONFIGURE to apply a patch" {
-  cached_tarball "node-v4.0.0"
+  cached_tarball "node-v4.0.0" configure
 
-  executable "${BATS_TMPDIR}/custom-configure" <<CONF
+  executable "${TMP}/custom-configure" <<CONF
 #!$BASH
 apply -p1 -i /my/patch.diff
 exec ./configure "\$@"
@@ -285,7 +317,7 @@ CONF
   stub apply 'echo apply "$@" >> build.log'
   stub_make_install
 
-  export NODE_CONFIGURE="${BATS_TMPDIR}/custom-configure"
+  export NODE_CONFIGURE="${TMP}/custom-configure"
   run_inline_definition <<DEF
 install_package "node-v4.0.0" "http://nodejs.org/dist/v4.0.0/node-v4.0.0.tar.gz"
 DEF
@@ -318,29 +350,29 @@ OUT
 }
 
 @test "non-writable TMPDIR aborts build" {
-  export TMPDIR="${BATS_TMPDIR}/build"
+  export TMPDIR="${TMP}/build"
   mkdir -p "$TMPDIR"
   chmod -w "$TMPDIR"
 
-  touch "${BATS_TMPDIR}/build-definition"
-  run node-build "${BATS_TMPDIR}/build-definition" "$INSTALL_ROOT"
+  touch "${TMP}/build-definition"
+  run node-build "${TMP}/build-definition" "$INSTALL_ROOT"
   assert_failure
   assert_output "node-build: TMPDIR=$TMPDIR is set to a non-accessible location"
 }
 
 @test "non-executable TMPDIR aborts build" {
-  export TMPDIR="${BATS_TMPDIR}/build"
+  export TMPDIR="${TMP}/build"
   mkdir -p "$TMPDIR"
   chmod -x "$TMPDIR"
 
-  touch "${BATS_TMPDIR}/build-definition"
-  run node-build "${BATS_TMPDIR}/build-definition" "$INSTALL_ROOT"
+  touch "${TMP}/build-definition"
+  run node-build "${TMP}/build-definition" "$INSTALL_ROOT"
   assert_failure
   assert_output "node-build: TMPDIR=$TMPDIR is set to a non-accessible location"
 }
 
-@test "initializes LDFLAGS directories" {
-  cached_tarball "node-v4.0.0"
+@test "does not initialize LDFLAGS directories" {
+  cached_tarball "node-v4.0.0" configure
 
   export LDFLAGS="-L ${BATS_TEST_DIRNAME}/what/evs"
   run_inline_definition <<DEF
@@ -348,8 +380,8 @@ install_package "node-v4.0.0" "http://nodejs.org/dist/v4.0.0/node-v4.0.0.tar.gz"
 DEF
   assert_success
 
-  assert [ -d "${INSTALL_ROOT}/lib" ]
-  assert [ -d "${BATS_TEST_DIRNAME}/what/evs" ]
+  assert [ ! -d "${INSTALL_ROOT}/lib" ]
+  assert [ ! -d "${BATS_TEST_DIRNAME}/what/evs" ]
 }
 
 @test "directory structure is fixed for jxcore source builds" {
@@ -391,7 +423,7 @@ DEF
 }
 
 @test "jxcore can specify spidermonkey engine" {
-  cached_tarball "jxcore-sm-1.0.0"
+  cached_tarball "jxcore-sm-1.0.0" configure
 
   stub_make_install
 
@@ -410,7 +442,7 @@ OUT
 }
 
 @test "jxcore can specify v8 3.28 engine" {
-  cached_tarball "jxcore-v8-1.0.0"
+  cached_tarball "jxcore-v8-1.0.0" configure
 
   stub_make_install
 
