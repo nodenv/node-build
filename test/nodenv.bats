@@ -109,11 +109,11 @@ The following versions contain \`0.10' in the name:
   0.10.4
   0.10.6
 
-See all available versions with \`nodenv install --list'.
+See all available versions with \`nodenv install --list-all'.
 
 If the version you need is missing, try upgrading node-build:
 
-  git -C ${BATS_TEST_DIRNAME}/.. pull
+  git -C ${BATS_TEST_DIRNAME/$HOME\//~/}/.. pull
 OUT
 
   unstub brew
@@ -130,7 +130,7 @@ OUT
   assert_output - <<OUT
 ERROR
 
-See all available versions with \`nodenv install --list'.
+See all available versions with \`nodenv install --list-all'.
 
 If the version you need is missing, try upgrading node-build:
 

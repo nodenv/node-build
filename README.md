@@ -73,13 +73,12 @@ PREFIX=/usr/local ./node-build-*/install.sh
 ### Basic Usage
 
 ```sh
-# As a nodenv plugin
-$ nodenv install --list                    # lists all available versions of Node
-$ nodenv install 10.13.0                   # installs Node 10.13.0 to ~/.nodenv/versions
-
 # As a standalone program
-$ node-build --definitions                 # lists all available versions of Node
+$ node-build --list                        # lists available versions of Node
 $ node-build 10.13.0 ~/local/node-10.13.0  # installs Node 10.13.0 to ~/local/node-10.13.0
+
+# As a nodenv plugin
+$ nodenv install 10.13.0  # installs Node 10.13.0 to ~/.nodenv/versions/10.13.0
 ```
 
 > **Warning**
@@ -150,6 +149,8 @@ The build process may be configured through the following environment variables:
 | `NODE_CONFIGURE_OPTS`           | Additional `./configure` options (applies only to Node source).                                   |
 | `NODE_MAKE_OPTS`                | Additional `make` options (applies only to Node source).                                          |
 | `NODE_MAKE_INSTALL_OPTS`        | Additional `make install` options (applies only to Node source).                                  |
+| `NO_COLOR`                      | Disable ANSI colors in output. The default is to use colors for output connected to a terminal.   |
+| `CLICOLOR_FORCE`                | Use ANSI colors in output even when not connected to a terminal.                                  |
 
 #### Applying Patches
 

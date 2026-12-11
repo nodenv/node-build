@@ -1,0 +1,116 @@
+= node-build(1)
+Jason Karns
+:doctype: manpage
+:man manual: node-build Manual
+:man source: node-build {version}
+:man-linkstyle: pass:[blue R < >]
+
+== Name
+
+node-build - Download, compile, and install a version of Node.
+
+== Synopsis
+
+node-build [-ckpv] _<definition>_ _<prefix>_ [-- _<configure-args...>_] +
+node-build {--list|--definitions} +
+node-build --version
+
+== Description
+
+node-build downloads, compiles, and installs a Node version named by the
+_definition_ argument into the location specified by _prefix_. Optionally,
+extra Node configure arguments may be added after "--".
+
+If the definition provides a precompiled binary for the current platform,
+node-build installs that instead of compiling from source, unless the
+compile mode is activated.
+
+The _definition_ argument can be a path to a file on disk, in which case
+it is sourced into node-build as a bash script.
+
+By default, all compile output is redirected to a log file at:
+"$TMPDIR/node-build.*.log". Activate the verbose mode to skip the log file
+and print everything to standard streams.
+
+== Environment Variables
+
+*TMPDIR*::
+  The location to write temporary files on disk
+
+*NODE_BUILD_BUILD_PATH* (default: a timestamped subdirectory of _TMPDIR_)::
+  The build location for downloading source files to and compiling
+
+*NODE_BUILD_CACHE_PATH* (default: "~/.nodenv/cache" if invoked as nodenv plugin)::
+  Where to cache downloaded package files
+
+*NODE_BUILD_HTTP_CLIENT* (default: first tool found in PATH)::
+  One of "aria2c", "curl", or "wget" to use for downloading
+
+*NODE_BUILD_ARIA2_OPTS*::
+  Additional options to pass to aria2c for downloading
+
+*NODE_BUILD_CURL_OPTS*::
+  Additional options to pass to curl for downloading
+
+*NODE_BUILD_WGET_OPTS*::
+  Additional options to pass to wget for downloading
+
+*NODE_BUILD_MIRROR_CMD*::
+  A command to construct the package mirror URL
+
+*NODE_BUILD_MIRROR_URL*::
+  Custom mirror URL root to download packages from
+
+*NODE_BUILD_MIRROR_PACKAGE_URL*::
+  Custom complete mirror URL
+
+*NODE_BUILD_SKIP_MIRROR*::
+  Bypass the download mirror and fetch all package files from their original URLs
+
+*NODE_BUILD_ROOT* (default: "share/node-build" within node-build install location)::
+  Custom build definition directory
+
+*NODE_BUILD_TARBALL_OVERRIDE*::
+  Override the URL to fetch the node tarball from, optionally followed by "#<checksum>"
+
+*NODE_BUILD_DEFINITIONS*::
+  Paths to search for build definitions in addition to _NODE_BUILD_ROOT_
+
+*CC*::
+  Path to the C compiler
+
+*NODE_CFLAGS*::
+  Additional `CFLAGS` options to use for Node compilation
+
+*CONFIGURE_OPTS*::
+  Additional "./configure" arguments
+
+*MAKE* (default: "make")::
+  Custom make command (e.g., "gmake")
+
+*MAKE_OPTS*, *MAKEOPTS*::
+  Additional arguments for "make"
+
+*MAKE_INSTALL_OPTS*::
+  Additional arguments for "make install"
+
+*NODE_CONFIGURE_OPTS*::
+  Additional "./configure" arguments that apply only to Node source
+
+*NODE_MAKE_OPTS*::
+  Additional make arguments that apply only to Node source
+
+*NODE_MAKE_INSTALL_OPTS*::
+  Additional "make install" arguments that apply only to Node source
+
+*NO_COLOR* (default: allow colors when connected to terminal)::
+  Disable ANSI colors in output
+
+*CLICOLOR_FORCE*::
+  Use ANSI colors in output even when not connected to a terminal
+
+== Notes
+
+* https://github.com/nodenv/node-build#readme
+
+* https://github.com/nodenv/node-build/wiki
