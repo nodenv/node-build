@@ -17,7 +17,7 @@
 #   -6, --ipv6      Resolve names to IPv6 addresses only
 #
 
-NODE_BUILD_VERSION=5.7.0
+NODE_BUILD_VERSION=5.8.0
 
 OLDIFS="$IFS"
 
