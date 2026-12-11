@@ -927,6 +927,13 @@ require_llvm() {
   :
 }
 
+# Normalizes "X.Y.Z" into a comparable numeric value. Does not support prereleases.
+# Example: 3.1.23 -> 30123
+# See also osx_version, require_java
+normalize_semver() {
+  awk -F. '{print $1 * 10000 + $2 * 100 + $3}' <<<"$1"
+}
+
 # Kept for backward compatibility with 3rd-party definitions.
 build_package_ldflags_dirs() {
   true
