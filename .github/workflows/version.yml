@@ -26,6 +26,8 @@ jobs:
           token: ${{ secrets.BOT_TOKEN }}
           persist-credentials: true # need creds for subsequent git ops
 
+      - run: npm ci --ignore-scripts
+
       - if: ${{ !inputs.version }}
         run: |-
           npm run preversion --silent -- -o -v -- share/node-build || status=$?
