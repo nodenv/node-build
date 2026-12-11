@@ -863,16 +863,14 @@ after_install_package() {
 }
 
 fix_jxcore_directory_structure() {
-  {
-    mkdir -p "$PREFIX_PATH/bin"
-    pushd "$PREFIX_PATH/bin" || return 1
-    if [ -x ../jx ]; then
-      mv -f ../jx .
-    fi
-    ln -sf jx node
-    ln -sf ../libexec/.jx/npm/bin/npm-cli.js npm
-    popd || return 1
-  } >&4
+  mkdir -p "$PREFIX_PATH/bin"
+  pushd "$PREFIX_PATH/bin" >/dev/null || return 1
+  if [ -x ../jx ]; then
+    mv -f ../jx .
+  fi
+  ln -sf jx node
+  ln -sf ../libexec/.jx/npm/bin/npm-cli.js npm
+  popd >/dev/null || return 1
 }
 
 # Kept for backward compatibility
