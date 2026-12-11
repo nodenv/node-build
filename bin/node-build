@@ -222,20 +222,6 @@ freebsd_package_prefix() {
   pkg info --prefix "$package" 2>/dev/null | cut -wf2
 }
 
-# Print the prefix of a library found by pkg-config, but only if it
-# doesn't come from Homebrew's cellar.
-pkgconfig_prefix() {
-  local prefix brew_prefix
-  prefix="$(pkg-config --variable=prefix "$1" 2>/dev/null || true)"
-  [ -n "$prefix" ] || return 1
-  brew_prefix="$(brew --prefix 2>/dev/null || true)"
-  if [[ -n $brew_prefix && ( $prefix == "$brew_prefix"/Cellar/* || \
-       $prefix == "$(brew --repository 2>/dev/null || true)"/Cellar/* ) ]]; then
-    return 1
-  fi
-  printf '%s\n' "$prefix"
-}
-
 #  9.1  -> 901
 # 10.9  -> 1009
 # 10.10 -> 1010
@@ -803,6 +789,10 @@ build_package_standard() {
   local PACKAGE_MAKE_OPTS_ARRAY="${package_var_name}_MAKE_OPTS_ARRAY[@]"
   local PACKAGE_CFLAGS="${package_var_name}_CFLAGS"
 
+  # if [ "$package_var_name" = "NODE" ]; then
+  #   local node_semver="$(normalize_semver "${package_name#node-v}")"
+  # fi
+
   ( if [ "${CFLAGS+defined}" ] || [ "${!PACKAGE_CFLAGS+defined}" ]; then
       export CFLAGS="$CFLAGS ${!PACKAGE_CFLAGS}"
     fi
@@ -925,6 +915,27 @@ require_gcc() {
 # Kept for backward compatibility
 require_llvm() {
   :
+}
+
+# Print the prefix of a library found by pkg-config, but only if it
+# doesn't come from Homebrew's cellar.
+pkgconfig_prefix() {
+  local prefix brew_prefix
+  prefix="$(pkg-config --variable=prefix "$1" 2>/dev/null || true)"
+  [ -n "$prefix" ] || return 1
+  brew_prefix="$(brew --prefix 2>/dev/null || true)"
+  if [[ -n $brew_prefix && ( $prefix == "$brew_prefix"/Cellar/* || \
+       $prefix == "$(brew --repository 2>/dev/null || true)"/Cellar/* ) ]]; then
+    return 1
+  fi
+  printf '%s\n' "$prefix"
+}
+
+# Normalizes "X.Y.Z" into a comparable numeric value. Does not support prereleases.
+# Example: 3.1.23 -> 30123
+# See also osx_version, require_java
+normalize_semver() {
+  awk -F. '{print $1 * 10000 + $2 * 100 + $3}' <<<"$1"
 }
 
 # Kept for backward compatibility with 3rd-party definitions.

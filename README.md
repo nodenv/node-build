@@ -208,9 +208,10 @@ To benefit from this, the packages must specify their checksum:
 install_package "node-v12.0.0" "https://nodejs.org/dist/v12.0.0/node-v12.0.0.tar.gz#<SHA2>"
 ```
 
-node-build will first try to fetch this package from `$NODE_BUILD_MIRROR_URL/<SHA2>`
-(note: this is the complete URL), where `<SHA2>` is the checksum for the file. It
-will fall back to downloading the package from the original location if:
+node-build will first try to fetch this package from the mirror, by replacing
+`https://nodejs.org/dist` in the package URL with `$NODE_BUILD_MIRROR_URL`. The
+example above would be fetched from `$NODE_BUILD_MIRROR_URL/v12.0.0/node-v12.0.0.tar.gz`.
+It will fall back to downloading the package from the original location if:
 
 - the package was not found on the mirror;
 - the mirror is down;
@@ -218,7 +219,7 @@ will fall back to downloading the package from the original location if:
 - no tool is available to calculate the checksum; or
 - `NODE_BUILD_SKIP_MIRROR` is enabled.
 
-You may specify a custom mirror by setting `NODE_BUILD_MIRROR_URL`.
+There is no default mirror; set `NODE_BUILD_MIRROR_URL` to use one.
 
 If a mirror site doesn't conform to the above URL format, you can specify the
 complete URL by setting `NODE_BUILD_MIRROR_PACKAGE_URL`. It behaves the same as
