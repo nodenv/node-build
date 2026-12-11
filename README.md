@@ -76,6 +76,7 @@ PREFIX=/usr/local ./node-build-*/install.sh
 # As a standalone program
 $ node-build --list                        # lists available versions of Node
 $ node-build 10.13.0 ~/local/node-10.13.0  # installs Node 10.13.0 to ~/local/node-10.13.0
+$ node-build -d node-10.13.0 ~/local       # alternate form for the previous example
 
 # As a nodenv plugin
 $ nodenv install 10.13.0  # installs Node 10.13.0 to ~/.nodenv/versions/10.13.0
