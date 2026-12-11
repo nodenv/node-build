@@ -76,9 +76,9 @@ Compile a Node version while tweaking some configuration options:
 $ node-build --compile 20.10.0 /path/to/destination -- --with-intl=small-icu
 ----
 
-Install a Node version to `~/local/node-20.10.0`:
+Install a Node version to `~/.nodes/node-20.10.0`:
 ----
-$ node-build --dir node-20.10.0 ~/local
+$ node-build --dir node-20.10.0 ~/.nodes
 ----
 
 Install a Node version to `~/.nodenv/versions/20.10.0`:
