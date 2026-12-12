@@ -90,3 +90,26 @@ DEF
   assert_output --partial "Cloning http://example.com/packages/package.git..."
   unstub git
 }
+
+@test "zip package is deprecated" {
+  stub curl "-q -fL -o * http://example.com/* : cp $FIXTURE_ROOT/package-1.0.0.tar.gz \$4"
+  stub unzip "-oq * : tar xzf \$2"
+
+  install_fixture definitions/with-zip-package
+  assert_success
+  assert_output --partial "WARNING: .zip packages are deprecated"
+  assert [ -x "${INSTALL_ROOT}/bin/package" ]
+
+  unstub curl
+  unstub unzip
+}
+
+@test "tar.gz package is not deprecated" {
+  stub curl "-q -fL -o * http://example.com/* : cp $FIXTURE_ROOT/\${5##*/} \$4"
+
+  install_fixture definitions/without-checksum
+  assert_success
+  refute_output --partial "deprecated"
+
+  unstub curl
+}

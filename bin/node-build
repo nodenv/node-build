@@ -628,6 +628,11 @@ fetch_tarball() {
   fi
 
   if [ "$package_url" != "${package_url%zip}" ]; then
+    { echo
+      echo "WARNING: .zip packages are deprecated and will be removed in a future release."
+      echo "Update the definition to use a .tar.gz package for $package_name."
+      echo
+    } >&2
     tar="unzip"
     tar_args="-oq"
   fi
