@@ -33,6 +33,7 @@ jobs:
           add-paths: share/node-build
           title: "Scraped latest definitions"
           body-path: ${{ runner.temp }}/pr-body
+          labels: definitions
 
   lts:
     runs-on: ubuntu-latest
