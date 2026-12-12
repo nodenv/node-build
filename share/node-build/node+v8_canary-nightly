@@ -1,13 +1,17 @@
 downloads="https://nodejs.org/download/v8-canary"
 
-read -ra manifest < <(http get "${downloads}/index.tab" | grep src | sort -rn -t $'\t' -k2,2 -k1,1 | head -1)
+index="$(mktemp "${TMP}/node-build-index.XXXXXX")"
+http get "${downloads}/index.tab" "$index"
+
+read -ra manifest < <(grep src "$index" | sort -rn -t $'\t' -k2,2 -k1,1 | head -1)
 
 version="${manifest[0]}"
 date="${manifest[1]}"
 
 # warn message if more than one release for recent date
 
-latest="$(http get "${downloads}/index.tab" | grep "$date")"
+latest="$(grep "$date" "$index")"
+rm -f "$index"
 if [ $(wc -l <<<"$latest") -gt 1 ]; then
   {
     echo "More than one v8-canary release; installing first of:"
@@ -21,7 +25,7 @@ IFS=',' read -ra files <<< "${manifest[2]}"
 for file in "${files[@]}"; do
   case "$file" in
     headers | src | osx-*-pkg | win-* ) continue;;
-    osx-x64-tar ) file="darwin-x64";;
+    osx-*-tar ) file="darwin-${file#osx-}"; file="${file%-tar}";;
   esac
 
   binary "$file" "${downloads}/${version}/node-${version}-${file}.tar.gz"
