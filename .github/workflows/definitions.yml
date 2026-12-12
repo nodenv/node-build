@@ -13,7 +13,7 @@ jobs:
         with: { egress-policy: audit }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - run: npm ci
+      - run: npm ci --ignore-scripts # skip prepare, which regenerates the man page
 
       - run: npm run scrape-definitions
       - run: npm run lint:lts -- --fix
@@ -30,6 +30,7 @@ jobs:
         with:
           token: ${{ secrets.BOT_TOKEN }}
           branch: latest-scraped-definitions
+          add-paths: share/node-build
           title: "Scraped latest definitions"
           body-path: ${{ runner.temp }}/pr-body
 
@@ -41,7 +42,7 @@ jobs:
         with: { egress-policy: audit }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - run: npm ci
+      - run: npm ci --ignore-scripts # skip prepare, which regenerates the man page
 
       - run: npm run lint:lts -- --fix
 
@@ -52,6 +53,7 @@ jobs:
           committer: "nodenv bot <jason.karns+nodenv@github.com>"
           commit-message: "Add LTS warning messages"
           branch: lts-warning-message
+          add-paths: share/node-build
           title: "Adds/Updates LTS warning messages"
           body: |-
             [![node lts schedule](https://raw.githubusercontent.com/nodejs/Release/main/schedule.svg)](https://github.com/nodejs/Release)
