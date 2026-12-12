@@ -56,8 +56,9 @@ node-build ships with definitions for the following Node implementations:
 
 - "graal+ce": GraalVM Community Edition, which includes a Node.js runtime.
 
-The _definition_ argument may optionally start with "node-", in which case
-it resolves to a Node.js release that matches the version number that follows. The
+The _definition_ argument may optionally start with "node-", "v" or "node-v"
+(as in "v22.11.0"), in which case it resolves to a Node.js release that matches
+the version number that follows. The
 _definition_ argument may also be a name of one of the alternative Node
 implementations, in which case the latest version of that implementation
 will be installed.
