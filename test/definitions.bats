@@ -147,6 +147,50 @@ NUM_DEFINITIONS="$(ls "$BATS_TEST_DIRNAME"/../share/node-build | wc -l)"
   assert_output "1.9.10"
 }
 
+@test "resolve definition by exact match and v prefix" {
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
+  mkdir -p "${TMP}/definitions"
+
+  touch "${TMP}/definitions/3.2.1"
+
+  run bin/node-build --resolve "v3.2.1"
+  assert_success
+  assert_output "3.2.1"
+
+  run bin/node-build --resolve "node-v3.2.1"
+  assert_success
+  assert_output "3.2.1"
+}
+
+@test "resolve definition with v prefix" {
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
+  mkdir -p "${TMP}/definitions"
+
+  touch "${TMP}/definitions/1.9.3"
+  touch "${TMP}/definitions/1.9.10"
+  touch "${TMP}/definitions/2.0.0"
+
+  run bin/node-build --resolve "v1.9"
+  assert_success
+  assert_output "1.9.10"
+
+  run bin/node-build --resolve "node-v1.9"
+  assert_success
+  assert_output "1.9.10"
+}
+
+@test "resolve definition starting with v by exact match" {
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
+  mkdir -p "${TMP}/definitions"
+
+  touch "${TMP}/definitions/v8-canary"
+  touch "${TMP}/definitions/8.0.0"
+
+  run bin/node-build --resolve "v8-canary"
+  assert_success
+  assert_output "v8-canary"
+}
+
 @test "resolve definition named with node prefix by exact match" {
   export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
   mkdir -p "${TMP}/definitions"

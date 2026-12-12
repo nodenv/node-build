@@ -1046,6 +1046,8 @@ exclude_prereleases() {
 # definition file. Example: "node-22" => "22.11.0"
 resolve_version() {
   local version="${1#node-}"
+  # Accept a leading "v", as in Node's own version numbers (v22.11.0).
+  [[ $version != v[0-9]* ]] || version="${version#v}"
 
   # Look for an exact match first.
   local candidate

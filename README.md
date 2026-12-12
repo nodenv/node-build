@@ -27,7 +27,6 @@ It is available as a plugin for [nodenv][] as the `nodenv install` command, or a
     - [Checksum Verification](#checksum-verification)
     - [Package Mirrors](#package-mirrors)
     - [Keeping the build directory after installation](#keeping-the-build-directory-after-installation)
-    - [Retry installation without v/node-/node-v prefix](#retry-installation-without-vnode-node-v-prefix)
 - [Getting Help](#getting-help)
 - [Credits](#credits)
 
@@ -79,6 +78,7 @@ $ node-build --definitions                  # lists all definitions, including o
 $ node-build 10.13.0 ~/.nodes/node-10.13.0  # installs Node 10.13.0 to ~/.nodes/node-10.13.0
 $ node-build -d node-10.13.0 ~/.nodes       # alternate form for the previous example
 $ node-build -d node-22 ~/.nodes            # installs latest Node 22.x
+$ node-build v22.11.0 ~/.nodes/22.11.0      # a leading "v" is accepted too
 
 # As a nodenv plugin
 $ nodenv install 10.13.0  # installs Node 10.13.0 to ~/.nodenv/versions/10.13.0
@@ -108,7 +108,7 @@ If it's important to you to install new Node versions without upgrading node-bui
 
 node-build ships with definitions for the following Node implementations, denoted by version prefixes in the `node-build --list` output:
 
-- [Node.js][]: listed in node-build as unprefixed version numbers in the `X.Y.Z` format. This is the main Node implementation that most people use. node-build allows adding the `node-` prefix to Node.js version numbers for compatibility with other version managers.
+- [Node.js][]: listed in node-build as unprefixed version numbers in the `X.Y.Z` format. This is the main Node implementation that most people use. node-build also accepts Node.js version numbers prefixed with `node-`, `v` or `node-v` (_e.g.,_ `v22.11.0`), for compatibility with other version managers.
 
 - `iojs`: [io.js][] is the fork of Node.js that merged back into Node.js 4.
 
@@ -262,16 +262,6 @@ Source code will be kept in a parallel directory tree `$(nodenv root)/sources`
 when using `--keep` with the `nodenv install` command. You should specify the
 location of the source code with the `NODE_BUILD_BUILD_PATH` environment
 variable when using `--keep` with `node-build`.
-
-#### Retry installation without v/node-/node-v prefix
-
-The nodenv-install plugin can attempt a retry if the installation failed due
-to a missing definition file. If the given node version name begins with
-'v', 'node', or 'node-v', the retry will drop the prefix and try again. For
-instance, if `nodenv install node-v11.0.0` fails because a definition file
-does not exist by the name "node-v11.0.0", it will retry as "11.0.0".
-For this retry to be attempted, the environment variable `NODENV_PREFIX_RETRY`
-must be non-empty.
 
 ## Getting Help
 

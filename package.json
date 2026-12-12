@@ -29,7 +29,6 @@
   ],
   "files": [
     "bin",
-    "etc",
     "share"
   ],
   "scripts": {
