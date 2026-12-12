@@ -475,6 +475,17 @@ has_checksum_support() {
   return "${!has_checksum_var}"
 }
 
+warn_sha1_deprecated() {
+  [ -z "$SHA1_DEPRECATION_WARNED" ] || return 0
+  SHA1_DEPRECATION_WARNED=1
+
+  { echo
+    echo "WARNING: SHA-1 checksums are deprecated and will be removed in a future release."
+    echo "Update the definition to use a SHA-256 checksum for ${1##*/}."
+    echo
+  } >&2
+}
+
 verify_checksum() {
   local checksum_command
   local filename="$1"
@@ -487,7 +498,9 @@ verify_checksum() {
   case "${#expected_checksum}" in
   0) return 0 ;; # empty checksum; return success
   32) checksum_command="compute_md5" ;;
-  40) checksum_command="compute_sha1" ;;
+  40)
+    checksum_command="compute_sha1"
+    warn_sha1_deprecated "$filename" ;;
   64) checksum_command="compute_sha2" ;;
   *)
     { echo

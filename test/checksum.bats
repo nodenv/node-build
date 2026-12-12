@@ -67,6 +67,7 @@ export NODE_BUILD_CACHE_PATH=
 
   assert_success
   assert [ -x "${INSTALL_ROOT}/bin/package" ]
+  assert_output --partial "WARNING: SHA-1 checksums are deprecated"
 
   unstub curl
   unstub sha1
@@ -81,6 +82,7 @@ export NODE_BUILD_CACHE_PATH=
 
   assert_success
   assert [ -x "${INSTALL_ROOT}/bin/package" ]
+  assert_output --partial "WARNING: SHA-1 checksums are deprecated"
 
   unstub curl
   unstub sha1
