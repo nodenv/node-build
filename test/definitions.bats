@@ -74,6 +74,121 @@ NUM_DEFINITIONS="$(ls "$BATS_TEST_DIRNAME"/../share/node-build | wc -l)"
   refute_output
 }
 
+@test "installing definition by prefix" {
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
+  mkdir -p "${TMP}/definitions"
+
+  echo false > "${TMP}/definitions/1.8.6"
+  echo false > "${TMP}/definitions/1.9.3"
+  echo true  > "${TMP}/definitions/1.9.10"
+  echo false > "${TMP}/definitions/1.90.0"
+  echo false > "${TMP}/definitions/2.0.0"
+
+  run bin/node-build "1.9" "${TMP}/install"
+  assert_success
+  refute_output
+}
+
+@test "resolve failure" {
+  run bin/node-build --resolve "doesntexist"
+  assert_failure
+  refute_output
+}
+
+@test "resolve definition by version prefix" {
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
+  mkdir -p "${TMP}/definitions"
+
+  touch "${TMP}/definitions/1.8.6"
+  touch "${TMP}/definitions/1.9.3"
+  touch "${TMP}/definitions/1.9.10"
+  touch "${TMP}/definitions/1.90.0"
+  touch "${TMP}/definitions/2.0.0"
+
+  run bin/node-build --resolve "1.9"
+  assert_success
+  assert_output "1.9.10"
+}
+
+@test "resolve definition by exact match" {
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
+  mkdir -p "${TMP}/definitions"
+
+  touch "${TMP}/definitions/3.2.1"
+
+  run bin/node-build --resolve "3.2.1"
+  assert_success
+  assert_output "3.2.1"
+}
+
+@test "resolve definition by exact match and node prefix" {
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
+  mkdir -p "${TMP}/definitions"
+
+  touch "${TMP}/definitions/3.2.1"
+
+  run bin/node-build --resolve "node-3.2.1"
+  assert_success
+  assert_output "3.2.1"
+}
+
+@test "resolve definition with node prefix" {
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
+  mkdir -p "${TMP}/definitions"
+
+  touch "${TMP}/definitions/1.8.6"
+  touch "${TMP}/definitions/1.9.3"
+  touch "${TMP}/definitions/1.9.10"
+  touch "${TMP}/definitions/1.90.0"
+  touch "${TMP}/definitions/2.0.0"
+
+  run bin/node-build --resolve "node-1.9"
+  assert_success
+  assert_output "1.9.10"
+}
+
+@test "resolve definition named with node prefix by exact match" {
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
+  mkdir -p "${TMP}/definitions"
+
+  touch "${TMP}/definitions/node-dev"
+  touch "${TMP}/definitions/22.0.0"
+
+  run bin/node-build --resolve "node-dev"
+  assert_success
+  assert_output "node-dev"
+}
+
+@test "resolve definition by implementation name" {
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
+  mkdir -p "${TMP}/definitions"
+
+  touch "${TMP}/definitions/foonode-1.8.6"
+  touch "${TMP}/definitions/foonode-1.9.3"
+  touch "${TMP}/definitions/1.9.10"
+  touch "${TMP}/definitions/1.90.0"
+  touch "${TMP}/definitions/2.0.0"
+
+  run bin/node-build --resolve "FooNode"
+  assert_success
+  assert_output "foonode-1.9.3"
+}
+
+@test "resolve definition by implementation name and version" {
+  export NODE_BUILD_DEFINITIONS="${TMP}/definitions"
+  mkdir -p "${TMP}/definitions"
+
+  touch "${TMP}/definitions/foo-1.8.6"
+  touch "${TMP}/definitions/foo-1.9.3"
+  touch "${TMP}/definitions/1.9.10"
+  touch "${TMP}/definitions/1.90.0"
+  touch "${TMP}/definitions/2.0.0"
+
+  run bin/node-build --resolve "foo-1.8"
+  assert_success
+  assert_output "foo-1.8.6"
+}
+
 @test "installing nonexistent definition" {
   run node-build "nonexistent" "${TMP}/install"
   assert [ "$status" -eq 2 ]

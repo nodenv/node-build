@@ -315,6 +315,28 @@ make install
 OUT
 }
 
+@test "nested install destination with node prefix and version prefix" {
+  cached_tarball "node-v4.0.45" configure
+
+  stub_make_install
+
+  mkdir -p "$TMP"/definitions
+  cat > "$TMP"/definitions/4.0.45 <<DEF
+install_package "node-v4.0.45" "http://nodejs.org/dist/v4.0.45/node-v4.0.45.tar.gz"
+DEF
+
+  NODE_BUILD_DEFINITIONS="$TMP"/definitions run node-build --dir node-4.0 "$INSTALL_ROOT"
+  assert_success
+
+  unstub make
+
+  assert_build_log <<OUT
+node-v4.0.45: [--prefix=$INSTALL_ROOT/node-4.0.45]
+make -j 2
+make install
+OUT
+}
+
 @test "definition file with node prefix" {
   export NODE_BUILD_CACHE_PATH="$FIXTURE_ROOT"
 

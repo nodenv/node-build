@@ -17,7 +17,7 @@ stub_node_build() {
 }
 
 @test "install proper" {
-  stub_node_build 'echo node-build "$@"'
+  stub_node_build 'echo 4.1.2' 'echo node-build "$@"'
 
   run nodenv-install 4.1.2
   assert_success
@@ -30,7 +30,7 @@ stub_node_build() {
 
 @test "install with flags" {
   # shellcheck disable=SC2016
-  stub_node_build 'echo "node-build $(inspect_args "$@")"'
+  stub_node_build 'echo 4.1.2' 'echo "node-build $(inspect_args "$@")"'
 
   run nodenv-install -kpv 4.1.2 -- --with-configure-opt="hello world"
   assert_success "node-build --keep --verbose --patch 4.1.2 ${NODENV_ROOT}/versions/4.1.2 -- \"--with-configure-opt=hello world\""
@@ -42,7 +42,7 @@ stub_node_build() {
 
 @test "suggest running nodenv global after install" {
   rm -rf "$NODENV_ROOT/version"
-  stub_node_build 'echo node-build "$@"'
+  stub_node_build 'echo 4.1.2' 'echo node-build "$@"'
 
   run nodenv-install 4.1.2
   assert_success
@@ -57,7 +57,7 @@ OUT
 
 @test "install nodenv local version by default" {
   # shellcheck disable=SC2016
-  stub_node_build 'echo node-build "$1"'
+  stub_node_build 'echo 4.1.2' 'echo node-build "$1"'
   stub nodenv-local 'echo 4.1.2'
 
   run nodenv-install
@@ -108,7 +108,8 @@ OUT
   fi
 
   stub_repeated brew false
-  stub_node_build 'echo ERROR >&2 && exit 2' \
+  stub_node_build 'exit 1' \
+    'echo ERROR >&2 && exit 2' \
     "--definitions : echo 0.8.7 0.10.4 0.10.6 1.0.0 4.1.2 | tr ' ' $'\\n'"
 
   run nodenv-install 0.10
@@ -135,7 +136,8 @@ OUT
 
 @test "Homebrew upgrade instructions" {
   stub brew "--prefix : echo '${BATS_TEST_DIRNAME%/*}'"
-  stub_node_build 'echo ERROR >&2 && exit 2' \
+  stub_node_build 'exit 1' \
+    'echo ERROR >&2 && exit 2' \
     "--definitions : true"
 
   run nodenv-install 5.0.0
@@ -157,7 +159,8 @@ OUT
 @test "no build definitions from plugins" {
   refute [ -e "${NODENV_ROOT}/plugins" ]
   # shellcheck disable=SC2016
-  stub_node_build 'echo $NODE_BUILD_DEFINITIONS'
+  stub_node_build 'echo 4.1.2' \
+    'echo $NODE_BUILD_DEFINITIONS'
 
   run nodenv-install 4.1.2
   assert_success
@@ -167,7 +170,8 @@ OUT
 @test "some build definitions from plugins" {
   mkdir -p "${NODENV_ROOT}/plugins/foo/share/node-build"
   mkdir -p "${NODENV_ROOT}/plugins/bar/share/node-build"
-  stub_node_build "echo \$NODE_BUILD_DEFINITIONS | tr ':' $'\\n'"
+  stub_node_build 'echo 4.1.2' \
+    "echo \$NODE_BUILD_DEFINITIONS | tr ':' $'\\n'"
 
   run nodenv-install 4.1.2
   assert_success
