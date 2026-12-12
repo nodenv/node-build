@@ -186,7 +186,8 @@ The build process may be configured through the following environment variables:
 | `NODE_BUILD_DEFINITIONS`        | Colon-separated list of paths to search for build definition files.                               |
 | `NODE_BUILD_ROOT`               | The path prefix to search for build definitions files. _Deprecated:_ use `NODE_BUILD_DEFINITIONS` |
 | `CC`                            | Path to the C compiler.                                                                           |
-| `NODE_CFLAGS`                   | Additional `CFLAGS` options (_e.g.,_ to override `-O3`).                                          |
+| `NODE_CFLAGS`                   | Additional `CFLAGS` for C files: Node's bundled C dependencies (_e.g.,_ libuv, OpenSSL).          |
+| `NODE_CXXFLAGS`                 | Additional `CXXFLAGS` for C++ files: Node itself and V8 (_e.g.,_ to override `-O3`).              |
 | `CONFIGURE_OPTS`                | Additional `./configure` options.                                                                 |
 | `MAKE`                          | Custom `make` command (_e.g.,_ `gmake`).                                                          |
 | `MAKE_OPTS` / `MAKEOPTS`        | Additional `make` options.                                                                        |

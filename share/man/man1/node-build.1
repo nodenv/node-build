@@ -303,7 +303,12 @@ Path to the C compiler
 .sp
 \fBNODE_CFLAGS\fP
 .RS 4
-Additional \f(CRCFLAGS\fP options to use for Node compilation
+Additional \f(CRCFLAGS\fP options for compiling C files, which are Node\(cqs bundled C dependencies (such as libuv and OpenSSL)
+.RE
+.sp
+\fBNODE_CXXFLAGS\fP
+.RS 4
+Additional \f(CRCXXFLAGS\fP options for compiling C++ files, which are Node itself and V8
 .RE
 .sp
 \fBCONFIGURE_OPTS\fP

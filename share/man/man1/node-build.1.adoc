@@ -172,7 +172,10 @@ $ nodenv install 20.10.0
   Path to the C compiler
 
 *NODE_CFLAGS*::
-  Additional `CFLAGS` options to use for Node compilation
+  Additional `CFLAGS` options for compiling C files, which are Node's bundled C dependencies (such as libuv and OpenSSL)
+
+*NODE_CXXFLAGS*::
+  Additional `CXXFLAGS` options for compiling C++ files, which are Node itself and V8
 
 *CONFIGURE_OPTS*::
   Additional "./configure" arguments
