@@ -78,9 +78,11 @@ $ node-build --list                         # lists latest stable releases for e
 $ node-build --definitions                  # lists all definitions, including outdated ones
 $ node-build 10.13.0 ~/.nodes/node-10.13.0  # installs Node 10.13.0 to ~/.nodes/node-10.13.0
 $ node-build -d node-10.13.0 ~/.nodes       # alternate form for the previous example
+$ node-build -d node-22 ~/.nodes            # installs latest Node 22.x
 
 # As a nodenv plugin
 $ nodenv install 10.13.0  # installs Node 10.13.0 to ~/.nodenv/versions/10.13.0
+$ nodenv install 22       # installs latest Node 22.x
 ```
 
 > [!WARNING]
@@ -95,6 +97,24 @@ Basically, what node-build does when installing a Node version is this:
 - Executes `./configure --prefix=/path/to/destination` in the source code;
 - Runs `make install` to compile Node;
 - Verifies that the installed Node is functional.
+
+### Node versions
+
+When listing "latest" Node versions, such as in `node-build --list` output, node-build only knows of Node versions that are bundled with this project. That means that when a new Node version comes out, node-build will not know about it immediately— you will have to upgrade node-build before you can use it to install the new Node version. This is because node-build bundles [definition files](#custom-build-definitions) for each individual Node version.
+
+If it's important to you to install new Node versions without upgrading node-build, check out the [node-build-update-defs][] plugin, which generates build definitions for the latest releases from nodejs.org.
+
+### Node implementations
+
+node-build ships with definitions for the following Node implementations, denoted by version prefixes in the `node-build --list` output:
+
+- [Node.js][]: listed in node-build as unprefixed version numbers in the `X.Y.Z` format. This is the main Node implementation that most people use. node-build allows adding the `node-` prefix to Node.js version numbers for compatibility with other version managers.
+
+- `iojs`: [io.js][] is the fork of Node.js that merged back into Node.js 4.
+
+- `chakracore`: Node.js running on Microsoft's [ChakraCore][] JavaScript engine.
+
+- `graal+ce`: [GraalVM][] Community Edition, which includes a Node.js runtime.
 
 ### Advanced Usage
 
@@ -276,3 +296,7 @@ and modified for node.
 [Will McKenzie]: https://github.com/oinutter
 [ruby-build]: https://github.com/rbenv/ruby-build
 [ruby-build wiki]: https://github.com/rbenv/ruby-build/wiki
+[node.js]: https://nodejs.org/
+[io.js]: https://iojs.org/
+[chakracore]: https://github.com/nodejs/node-chakracore
+[graalvm]: https://www.graalvm.org/
