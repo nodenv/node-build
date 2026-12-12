@@ -797,21 +797,6 @@ build_package_warn_lts_maintenance() {
   } >&2
 }
 
-# Exports CFLAGS and CXXFLAGS with the package's own flags appended
-# (e.g. NODE_CFLAGS and NODE_CXXFLAGS). Node's gyp-generated Makefiles read
-# them when make runs (configure doesn't save them), so call this in a
-# subshell around configure, make and make install alike.
-export_package_compiler_flags() {
-  local package_var_name="$1"
-  local flags package_flags
-  for flags in CFLAGS CXXFLAGS; do
-    package_flags="${package_var_name}_${flags}"
-    if [ "${!flags+defined}" ] || [ "${!package_flags+defined}" ]; then
-      export "$flags=${!flags:+${!flags} }${!package_flags}"
-    fi
-  done
-}
-
 build_package_standard() {
   local package_name="$1"
 
@@ -830,13 +815,24 @@ build_package_standard() {
   local PACKAGE_CONFIGURE_OPTS_ARRAY="${package_var_name}_CONFIGURE_OPTS_ARRAY[@]"
   local PACKAGE_MAKE_OPTS="${package_var_name}_MAKE_OPTS"
   local PACKAGE_MAKE_OPTS_ARRAY="${package_var_name}_MAKE_OPTS_ARRAY[@]"
+  local PACKAGE_CFLAGS="${package_var_name}_CFLAGS"
+  local PACKAGE_CXXFLAGS="${package_var_name}_CXXFLAGS"
 
   # if [ "$package_var_name" = "NODE" ]; then
   #   local node_semver="$(normalize_semver "${package_name#node-v}")"
   # fi
 
-  ( export_package_compiler_flags "$package_var_name"
-    if [ -z "$CC" ] && is_mac 1010; then
+  # Node's gyp-generated Makefiles read CFLAGS and CXXFLAGS when make runs
+  # (configure doesn't save them), so export them for configure, make and
+  # make install. As locals, they're restored when this function returns.
+  if [ "${CFLAGS+defined}" ] || [ "${!PACKAGE_CFLAGS+defined}" ]; then
+    local -x CFLAGS="${CFLAGS:+$CFLAGS }${!PACKAGE_CFLAGS}"
+  fi
+  if [ "${CXXFLAGS+defined}" ] || [ "${!PACKAGE_CXXFLAGS+defined}" ]; then
+    local -x CXXFLAGS="${CXXFLAGS:+$CXXFLAGS }${!PACKAGE_CXXFLAGS}"
+  fi
+
+  ( if [ -z "$CC" ] && is_mac 1010; then
       export CC=clang
     fi
     # ./configure --prefix=/path/to/node
@@ -847,10 +843,8 @@ build_package_standard() {
 
   local status=0
   # make -j <num_cpu_cores>
-  ( export_package_compiler_flags "$package_var_name"
-    # shellcheck disable=SC2086
-    capture_command "$MAKE" "${!PACKAGE_MAKE_OPTS_ARRAY}" $MAKE_OPTS ${!PACKAGE_MAKE_OPTS}
-  ) || status=$?
+  # shellcheck disable=SC2086
+  capture_command "$MAKE" "${!PACKAGE_MAKE_OPTS_ARRAY}" $MAKE_OPTS ${!PACKAGE_MAKE_OPTS} || status=$?
 
   if [[ $status -ne 0 && -z $VERBOSE ]]; then
     # Surface any extension building problems from `make` log to stderr.
@@ -866,10 +860,8 @@ build_package_standard() {
   local PACKAGE_MAKE_INSTALL_OPTS_ARRAY="${package_var_name}_MAKE_INSTALL_OPTS_ARRAY[@]"
 
   # make install
-  ( export_package_compiler_flags "$package_var_name"
-    # shellcheck disable=SC2086
-    capture_command "$MAKE" ${MAKE_INSTALL_TARGET:-install} "${!PACKAGE_MAKE_INSTALL_OPTS_ARRAY}" $MAKE_INSTALL_OPTS ${!PACKAGE_MAKE_INSTALL_OPTS}
-  )
+  # shellcheck disable=SC2086
+  capture_command "$MAKE" ${MAKE_INSTALL_TARGET:-install} "${!PACKAGE_MAKE_INSTALL_OPTS_ARRAY}" $MAKE_INSTALL_OPTS ${!PACKAGE_MAKE_INSTALL_OPTS}
 }
 
 # Kept for backward compatibility with 3rd-party definitions.

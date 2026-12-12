@@ -117,3 +117,27 @@ OUT
   unstub uname
   unstub make
 }
+
+@test "package compiler flags don't carry over to the next package" {
+  stub_flag_logging_build
+  stub uname '-s : echo Linux'
+  local log_make='echo "make $(inspect_args "$@") CFLAGS=${CFLAGS-unset} CXXFLAGS=${CXXFLAGS-unset}" >> build.log'
+  stub make "$log_make" "$log_make"
+
+  NODE_CFLAGS=-O2 NODE_CXXFLAGS=-O1 run_inline_definition <<DEF
+build_package_standard node
+mv build.log node.log
+build_package_standard other
+DEF
+
+  assert_success
+  run cat build.log
+  assert_output - <<OUT
+./configure CFLAGS=unset CXXFLAGS=unset
+make -j 2 CFLAGS=unset CXXFLAGS=unset
+make install CFLAGS=unset CXXFLAGS=unset
+OUT
+
+  unstub uname
+  unstub make
+}
