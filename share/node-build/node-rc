@@ -10,7 +10,7 @@ date="${manifest[1]}"
 latest="$(http get "${downloads}/index.tab" | grep "$date")"
 if [ $(wc -l <<<"$latest") -gt 1 ]; then
   {
-    echo "More than one v8-canary release; installing first of:"
+    echo "More than one rc release; installing first of:"
     echo "$latest"
   } >&2
 fi
