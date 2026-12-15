@@ -16,6 +16,7 @@ jobs:
       - run: npm ci --ignore-scripts # skip prepare, which regenerates the man page
 
       - run: npm run scrape-definitions
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
       - run: npm run lint:lts -- --fix
         continue-on-error: true
       - run: npm run commit-definitions
