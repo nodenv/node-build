@@ -17,7 +17,6 @@ NUM_DEFINITIONS="$(ls "$BATS_TEST_DIRNAME"/../share/node-build | wc -l)"
   assert_output --partial "iojs-3.3.1"
   assert_output --partial "22.x-dev"
   assert_output --partial "22.x-next"
-  assert_output --partial "chakracore-nightly"
   assert_output --partial "23.0.0-alpha.1"
   assert_output --partial "24.0.0-rc.1"
   assert [ "${#lines[*]}" -eq "$((NUM_DEFINITIONS + 2))" ]

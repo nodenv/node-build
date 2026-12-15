@@ -52,8 +52,6 @@ node-build ships with definitions for the following Node implementations:
 
 - "iojs": io.js, the fork of Node.js that merged back into Node.js 4.
 
-- "chakracore": Node.js running on Microsoft's ChakraCore JavaScript engine.
-
 - "graal+ce": GraalVM Community Edition, which includes a Node.js runtime.
 
 The _definition_ argument may optionally start with "node-", "v" or "node-v"
