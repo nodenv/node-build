@@ -112,9 +112,10 @@ node-build ships with definitions for the following Node implementations, denote
 
 - `iojs`: [io.js][] is the fork of Node.js that merged back into Node.js 4.
 
-- `chakracore`: Node.js running on Microsoft's [ChakraCore][] JavaScript engine.
-
 - `graal+ce`: [GraalVM][] Community Edition, which includes a Node.js runtime.
+
+Definitions for end-of-life implementations live in separate plugins:
+[node-build-chakracore][] (Node.js on ChakraCore) and [node-build-jxcore][].
 
 ### Advanced Usage
 
@@ -281,6 +282,8 @@ and modified for node.
 [wiki]: https://github.com/nodenv/node-build/wiki
 [build-env]: https://github.com/nodenv/node-build/wiki#suggested-build-environment
 [issue tracker]: https://github.com/nodenv/node-build/issues
+[node-build-chakracore]: https://github.com/nodenv/node-build-chakracore
+[node-build-jxcore]: https://github.com/nodenv/node-build-jxcore
 [node-build-update-defs]: https://github.com/nodenv/node-build-update-defs
 [Sam Stephenson]: https://github.com/sstephenson
 [Will McKenzie]: https://github.com/oinutter
@@ -288,5 +291,4 @@ and modified for node.
 [ruby-build wiki]: https://github.com/rbenv/ruby-build/wiki
 [node.js]: https://nodejs.org/
 [io.js]: https://iojs.org/
-[chakracore]: https://github.com/nodejs/node-chakracore
 [graalvm]: https://www.graalvm.org/
