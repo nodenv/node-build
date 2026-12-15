@@ -49,7 +49,7 @@
   },
   "devDependencies": {
     "@asciidoctor/manpage-converter": "1",
-    "@nodenv/node-build-update-defs": "^4.0.0-2",
+    "@nodenv/node-build-update-defs": "4",
     "asciidoctor": "4",
     "bats": "1",
     "bats-assert": "2",
