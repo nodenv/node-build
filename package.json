@@ -36,7 +36,6 @@
     "prepare": "npm run man && script/version-sync",
     "start": "bin/node-build",
     "scrape-definitions": "nodenv-update-version-defs --nodejs --graal -d share/node-build/",
-    "commit-definitions": "npm explore @nodenv/node-build-update-defs -- npm run defs:commit --",
     "submit-definitions": "npm explore @nodenv/node-build-update-defs -- npm run defs:submit --",
     "test": "bats ${CI:+--tap} test",
     "man": "asciidoctor -b manpage -a version=$npm_package_version -r @asciidoctor/manpage-converter share/man/**/*.adoc",
@@ -50,7 +49,7 @@
   },
   "devDependencies": {
     "@asciidoctor/manpage-converter": "1",
-    "@nodenv/node-build-update-defs": "3.0.0",
+    "@nodenv/node-build-update-defs": "4",
     "asciidoctor": "4",
     "bats": "1",
     "bats-assert": "2",
