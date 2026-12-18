@@ -19,6 +19,7 @@ load test_helper
   assert [ -e share/node-build/iojs-1.0.0 ]
   assert [ -e share/man/man1/node-build.1 ]
   assert [ ! -e share/man/man1/node-build.1.adoc ]
+  assert [ -e etc/nodenv.d/doctor/definitions.bash ]
 }
 
 @test "build definitions don't have the executable bit" {
