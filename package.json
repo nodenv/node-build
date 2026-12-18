@@ -29,7 +29,8 @@
   ],
   "files": [
     "bin",
-    "share"
+    "share",
+    "etc"
   ],
   "scripts": {
     "clean": "git clean -f -- share",
@@ -39,7 +40,7 @@
     "submit-definitions": "npm explore @nodenv/node-build-update-defs -- npm run defs:submit --",
     "test": "bats ${CI:+--tap} test",
     "man": "asciidoctor -b manpage -a version=$npm_package_version -r @asciidoctor/manpage-converter share/man/**/*.adoc",
-    "lint": "git ls-files bin script **/*.*sh | xargs shellcheck",
+    "lint": "git ls-files bin etc script **/*.*sh | xargs shellcheck",
     "lint:lts": "npm explore @nodenv/node-build-update-defs -- npm run defs:lint:lts -- \"$PWD/share/node-build\"",
     "lint:checksums": "npm explore @nodenv/node-build-update-defs -- npm run defs:verify --",
     "preversion": "script/preversion",
