@@ -61,6 +61,7 @@ OUT
 }
 
 @test "falls back to compilation if no matching binary" {
+  stub uname '-m : echo x86_64' # each binary line checks the platform
   run_inline_definition <<DEF
 binary linux-x86 "http://example.com/packages/binary-1.0.0.tar.gz"
 binary linux-x64 "http://example.com/packages/binary-1.0.0.tar.gz"
