@@ -263,6 +263,7 @@ OUT
   mkdir -p "${NODENV_ROOT}/versions/4.0.0"
   mkdir -p "${NODENV_ROOT}/versions/4.1.1"
   mkdir -p "${NODENV_ROOT}/versions/4.2.2"
+  stub nodenv-rehash 'true' # rehash runs once per version
 
   run nodenv-uninstall -f 4.1.1 4.2.2
 
