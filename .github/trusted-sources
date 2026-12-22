@@ -1,0 +1,11 @@
+# URL prefixes that definitions may download from, checked in CI by
+# `npm run lint:sources` (from @nodenv/node-build-update-defs).
+#
+# Each entry must end in "/". For GitHub, trust a repo's release
+# downloads, not the whole repo or owner: GitHub serves commits from any
+# fork through the parent repo's URLs.
+https://nodejs.org/
+https://unofficial-builds.nodejs.org/
+https://iojs.org/
+https://github.com/graalvm/graalvm-ce-builds/releases/download/
+https://github.com/oracle/graal/releases/download/
