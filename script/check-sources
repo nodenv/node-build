@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Usage: script/check-sources [<definition>...]
+#
+# Flags URLs in definitions that aren't https from a trusted source.
+# Checks every definition in share/node-build by default. Exits non-zero
+# if any are found; under GitHub Actions, each one is also annotated.
+
+set -euo pipefail
+
+trusted=(
+  https://nodejs.org
+  https://unofficial-builds.nodejs.org
+  https://iojs.org
+  https://github.com/nodejs
+  https://github.com/iojs
+  https://github.com/graalvm
+  https://github.com/oracle
+)
+
+# True if the URL is a trusted source, or a path beneath one.
+is_trusted() {
+  local source
+  for source in "${trusted[@]}"; do
+    [[ $1 == "$source" || $1 == "$source"/* ]] && return 0
+  done
+  return 1
+}
+
+[ $# -gt 0 ] || set -- share/node-build/*
+
+status=0
+for file; do
+  while IFS=: read -r line url; do
+    is_trusted "$url" && continue
+    status=1
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then
+      echo "::warning file=${file},line=${line},title=Untrusted source::${url}"
+    fi
+    echo "${file}:${line}: untrusted source: ${url}" >&2
+  done < <(grep -noE "[A-Za-z][A-Za-z0-9+.-]*://[^\"'[:space:]}#]+" "$file" || true)
+done
+
+exit "$status"

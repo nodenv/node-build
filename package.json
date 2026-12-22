@@ -42,6 +42,7 @@
     "man": "asciidoctor -b manpage -a version=$npm_package_version -r @asciidoctor/manpage-converter share/man/**/*.adoc",
     "lint": "git ls-files bin etc script **/*.*sh | xargs shellcheck",
     "lint:lts": "npm explore @nodenv/node-build-update-defs -- npm run defs:lint:lts -- \"$PWD/share/node-build\"",
+    "lint:sources": "script/check-sources",
     "lint:checksums": "npm explore @nodenv/node-build-update-defs -- npm run defs:verify --",
     "preversion": "script/preversion",
     "version": "npm run prepare && git add -u",
