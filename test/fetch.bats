@@ -77,18 +77,102 @@ DEF
   unstub git
 }
 
-@test "updating existing git repository at specific ref" {
-  mkdir -p "${NODE_BUILD_BUILD_PATH}/package-dev"
-  stub git \
-    "-C package-dev fetch origin +my-branch@deadbeef : true" \
-    "-C package-dev checkout -q deadbeef : true"
+# Use a real file:// remote so Git honors --depth when cloning.
+create_git_repository() {
+  git_repo="$TMP/git-origin"
+  git init -q -b my-branch "$git_repo"
+  git -C "$git_repo" config user.name Fixture
+  git -C "$git_repo" config user.email fixture@example.invalid
+  printf 'old\n' > "$git_repo/stamp"
+  git -C "$git_repo" add stamp
+  git -C "$git_repo" -c commit.gpgsign=false commit -qm old
+  old_sha="$(git -C "$git_repo" rev-parse HEAD)"
+  old_short_sha="$(git -C "$git_repo" rev-parse --short=8 HEAD)"
 
-  run_inline_definition <<DEF
-install_git "package-dev" "http://example.com/packages/package.git" my-branch@deadbeef copy
+  printf 'new\n' > "$git_repo/stamp"
+  git -C "$git_repo" add stamp
+  git -C "$git_repo" -c commit.gpgsign=false commit -qm new
+  new_sha="$(git -C "$git_repo" rev-parse HEAD)"
+  checkout_dir="$NODE_BUILD_BUILD_PATH/package-dev"
+}
+
+install_git_fixture() {
+  local definition="$TMP/git-definition"
+  cat > "$definition" <<DEF
+install_git "package-dev" "file://$git_repo" "$1" copy
 DEF
+  run node-build --keep "$definition" "$INSTALL_ROOT"
+}
+
+assert_git_checkout() {
+  assert_equal "$(git -C "$checkout_dir" rev-parse HEAD)" "$1"
+  assert_equal "$(cat "$INSTALL_ROOT/stamp")" "$2"
+}
+
+@test "updating existing shallow git repository at a full SHA" {
+  create_git_repository
+  install_git_fixture my-branch
   assert_success
-  assert_output --partial "Cloning http://example.com/packages/package.git..."
-  unstub git
+  assert_git_checkout "$new_sha" new
+  assert_equal "$(git -C "$checkout_dir" rev-parse --is-shallow-repository)" true
+
+  install_git_fixture "my-branch@$old_sha"
+  assert_success
+  assert_git_checkout "$old_sha" old
+}
+
+@test "updating existing shallow git repository at an abbreviated SHA" {
+  create_git_repository
+  install_git_fixture my-branch
+  assert_success
+  assert_git_checkout "$new_sha" new
+  assert_equal "$(git -C "$checkout_dir" rev-parse --is-shallow-repository)" true
+
+  install_git_fixture "my-branch@$old_short_sha"
+  assert_success
+  assert_git_checkout "$old_sha" old
+
+  install_git_fixture my-branch
+  assert_success
+  assert_git_checkout "$new_sha" new
+  assert_equal "$(git -C "$checkout_dir" symbolic-ref HEAD)" refs/heads/my-branch
+}
+
+@test "updating existing shallow git repository at a locally available SHA" {
+  create_git_repository
+  install_git_fixture my-branch
+  assert_success
+  assert_equal "$(git -C "$checkout_dir" rev-parse --is-shallow-repository)" true
+
+  install_git_fixture "my-branch@$new_sha"
+  assert_success
+  assert_git_checkout "$new_sha" new
+  assert_equal "$(git -C "$checkout_dir" rev-parse --is-shallow-repository)" true
+}
+
+@test "fresh git checkout at an abbreviated SHA and updating a full checkout" {
+  create_git_repository
+  install_git_fixture "my-branch@$old_short_sha"
+  assert_success
+  assert_git_checkout "$old_sha" old
+  assert_equal "$(git -C "$checkout_dir" rev-parse --is-shallow-repository)" false
+
+  install_git_fixture "my-branch@$new_sha"
+  assert_success
+  assert_git_checkout "$new_sha" new
+}
+
+@test "updating existing git repository at a SHA with a download cache" {
+  export NODE_BUILD_CACHE_PATH="$TMP/cache"
+  mkdir -p "$NODE_BUILD_CACHE_PATH"
+  create_git_repository
+  install_git_fixture my-branch
+  assert_success
+  assert_git_checkout "$new_sha" new
+
+  install_git_fixture "my-branch@$old_short_sha"
+  assert_success
+  assert_git_checkout "$old_sha" old
 }
 
 @test "zip package is deprecated" {

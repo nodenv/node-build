@@ -733,7 +733,13 @@ fetch_git() {
   fi
 
   if [ -e "$package_name" ]; then
-    log_command git -C "$package_name" fetch "${depth_args[@]}" origin "+${git_ref}" 2>&3
+    # A revision may be abbreviated or older than a shallow checkout.
+    if [ -n "$git_sha" ] &&
+      [ "$(git -C "$package_name" rev-parse --is-shallow-repository 2>&3)" = true ] &&
+      ! git -C "$package_name" rev-parse --verify --quiet "${git_sha}^{commit}" >/dev/null; then
+      depth_args=(--unshallow)
+    fi
+    log_command git -C "$package_name" fetch "${depth_args[@]}" origin "+${git_branch}" 2>&3
     if [ -z "${git_sha}" ]; then
       log_command git -C "$package_name" checkout -q -B "$git_branch" "origin/${git_branch}" 2>&3
     fi
